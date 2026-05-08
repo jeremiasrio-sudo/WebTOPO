@@ -26,6 +26,9 @@ class DocumentGenerator {
         
         // Carregar templates de relatórios
         this.loadRelatorioTemplates();
+
+        // Carregar templates de monografias
+        this.loadMonografiaTemplates();
     }
 
     loadMemorialTemplates() {
@@ -109,6 +112,14 @@ class DocumentGenerator {
                 description: 'Memorial padrão ITERPA',
                 category: 'iterpa',
                 coordinateSystem: 'utm',
+                hasSignatures: true
+            },
+            {
+                id: 'memorial_prefeitura',
+                name: 'Memorial Descritivo para Prefeitura',
+                description: 'Modelo padrão para aprovação urbana',
+                category: 'prefeitura',
+                coordinateSystem: 'local',
                 hasSignatures: true
             }
         ];
@@ -274,6 +285,53 @@ class DocumentGenerator {
                 createdAt: new Date().toISOString()
             });
         });
+    }
+
+    loadMonografiaTemplates() {
+        const templates = [
+            {
+                id: 'monografia_gps',
+                name: 'Monografia de Vértice GPS',
+                description: 'Relatório de monografia de estação geodésica',
+                category: 'geodesia',
+                hasCharts: false
+            }
+        ];
+
+        templates.forEach(template => {
+            this.relatorioTemplates.set(template.id, {
+                ...template,
+                template: this.generateMonografiaTemplate(template),
+                createdAt: new Date().toISOString()
+            });
+        });
+    }
+
+    generateMonografiaTemplate(template) {
+        return {
+            header: {
+                title: 'MONOGRAFIA DE VÉRTICE GEODÉSICO',
+                subtitle: '{{vertice}}',
+                date: '{{data}}'
+            },
+            sections: [
+                {
+                    title: 'IDENTIFICAÇÃO',
+                    fields: [
+                        { label: 'Vértice:', value: '{{vertice}}' },
+                        { label: 'Localidade:', value: '{{localidade}}' }
+                    ]
+                },
+                {
+                    title: 'COORDENADAS UTM',
+                    fields: [
+                        { label: 'Norte:', value: '{{norte}} m' },
+                        { label: 'Este:', value: '{{este}} m' },
+                        { label: 'Fuso:', value: '{{fuso}}' }
+                    ]
+                }
+            ]
+        };
     }
 
     loadRelatorioTemplates() {

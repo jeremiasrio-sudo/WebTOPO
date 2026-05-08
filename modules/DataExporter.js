@@ -314,7 +314,11 @@ class DataExporter {
         if (data.points && data.points.length > 0) {
             data.points.forEach(point => {
                 if (point.north && point.east) {
+                    // Entidade POINT
                     dxfContent += '0\nPOINT\n8\nPOINTS\n10\n' + point.east.toFixed(3) + '\n20\n' + point.north.toFixed(3) + '\n30\n' + (point.elevation || 0).toFixed(3) + '\n';
+
+                    // Entidade TEXT (Nome do ponto)
+                    dxfContent += '0\nTEXT\n8\nPOINT_LABELS\n10\n' + (point.east + 0.2).toFixed(3) + '\n20\n' + (point.north + 0.2).toFixed(3) + '\n30\n' + (point.elevation || 0).toFixed(3) + '\n40\n0.5\n1\n' + (point.name || 'P') + '\n';
                 }
             });
         }

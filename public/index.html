@@ -502,6 +502,21 @@
 
         <!-- Tools Page -->
         <div id="tools-page" class="page page-content" style="display: none;">
+            <!-- Modal para Resultados SIGEF -->
+            <div class="modal fade" id="sigefResultsModal" tabindex="-1">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Validação SIGEF/INCRA</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body" id="sigef-results-body">
+                            <!-- Resultados da validação aparecerão aqui -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="row">
                 <div class="col-12">
                     <h2><i class="bi bi-tools"></i> Ferramentas Avançadas</h2>
@@ -555,21 +570,24 @@
                 <div class="col-md-4 mb-4">
                     <div class="card h-100">
                         <div class="card-header bg-success text-white">
-                            <h5><i class="bi bi-calculator"></i> Cálculos de Poligonal</h5>
+                            <h5><i class="bi bi-calculator"></i> Cálculos e Validação</h5>
                         </div>
                         <div class="card-body">
-                            <p>Realize cálculos de poligonais fechadas e abertas com ajustamento.</p>
-                            <form id="quick-calc-form">
-                                <div class="mb-2">
-                                    <label class="form-label small">Tipo de Poligonal</label>
-                                    <select class="form-select form-select-sm" id="calc-poly-type">
-                                        <option value="fechada">Fechada</option>
-                                        <option value="enquadrada">Enquadrada</option>
-                                        <option value="aberta">Aberta</option>
-                                    </select>
-                                </div>
-                                <button type="button" class="btn btn-success btn-sm w-100" onclick="alert('Funcionalidade integrada à API. Use o módulo de Projetos para cálculos completos.')">Abrir Calculadora</button>
-                            </form>
+                            <h6>Poligonal</h6>
+                            <p class="small text-muted">Cálculos de poligonais fechadas e abertas com ajustamento.</p>
+                            <button type="button" class="btn btn-success btn-sm w-100 mb-3" onclick="app.openPolygonalCalc()">Abrir Calculadora</button>
+
+                            <hr>
+
+                            <h6>Validação SIGEF</h6>
+                            <p class="small text-muted">Valide se os dados do projeto atendem às normas do INCRA.</p>
+                            <div class="mb-2">
+                                <label class="form-label small">Selecione o Projeto</label>
+                                <select class="form-select form-select-sm" id="sigef-project-select">
+                                    <option value="">Selecione...</option>
+                                </select>
+                            </div>
+                            <button type="button" class="btn btn-outline-success btn-sm w-100" onclick="app.validateSIGEF()">Validar Projeto</button>
                         </div>
                     </div>
                 </div>
@@ -632,6 +650,97 @@
     </div>
 
     <!-- Modals -->
+    <!-- Polygonal Calculator Modal -->
+    <div class="modal fade modal-xl" id="polygonalCalcModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="bi bi-calculator"></i> Calculadora de Poligonal Avançada</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>Configurações e Partida</h6>
+                            <form id="poly-calc-form">
+                                <div class="mb-2">
+                                    <label class="form-label small">Tipo de Poligonal</label>
+                                    <select class="form-select form-select-sm" id="calc-type">
+                                        <option value="fechada">Fechada</option>
+                                        <option value="enquadrada">Enquadrada</option>
+                                        <option value="aberta">Aberta</option>
+                                    </select>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small">Método de Ajuste</label>
+                                    <select class="form-select form-select-sm" id="calc-method">
+                                        <option value="bowditch">Bowditch (Distância)</option>
+                                        <option value="transito">Trânsito (Projeções)</option>
+                                    </select>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label small">X Inicial</label>
+                                        <input type="number" class="form-control form-control-sm" id="start-x" value="500000">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small">Y Inicial</label>
+                                        <input type="number" class="form-control form-control-sm" id="start-y" value="7500000">
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small">Azimute Inicial (GMS)</label>
+                                    <input type="text" class="form-control form-control-sm" id="start-az" placeholder="00° 00' 00\"" value="0° 00' 00\"">
+                                </div>
+                            </form>
+                            <hr>
+                            <button class="btn btn-primary btn-sm w-100" onclick="app.addPolyStation()">
+                                <i class="bi bi-plus-circle"></i> Adicionar Estação
+                            </button>
+                        </div>
+                        <div class="col-md-8">
+                            <h6>Dados das Estações</h6>
+                            <div class="table-responsive" style="max-height: 300px;">
+                                <table class="table table-sm table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Nome</th>
+                                            <th>Ângulo Hz</th>
+                                            <th>Dist. Hz (m)</th>
+                                            <th>Ação</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="poly-stations-body">
+                                        <!-- Estações serão adicionadas aqui -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-success" onclick="app.processPolygonal()">
+                                    <i class="bi bi-play-fill"></i> Calcular e Ajustar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <h6>Resultado / Relatório</h6>
+                            <div id="poly-result-area" class="bg-light p-3 border rounded font-monospace small" style="white-space: pre-wrap; height: 200px; overflow-y: auto;">
+                                Aguardando processamento...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                    <button type="button" class="btn btn-outline-primary" onclick="app.exportPolyReport()">
+                        <i class="bi bi-download"></i> Baixar Relatório
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Create Project Modal -->
     <div class="modal fade" id="createProjectModal" tabindex="-1">
         <div class="modal-dialog">

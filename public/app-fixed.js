@@ -234,7 +234,11 @@ class MetricaTopoApp {
             return;
         }
 
-        projectsList.innerHTML = projects.map(project => `
+        projectsList.innerHTML = projects.map(project => {
+            const settings = JSON.parse(project.settings || '{}');
+            const workflow = settings.workflow || { phase: 'Levantamento', status: 'Em andamento' };
+
+            return `
             <div class="col-md-6 col-lg-4 mb-4">
                 <div class="card h-100">
                     <div class="card-header d-flex justify-content-between align-items-center">
@@ -258,14 +262,85 @@ class MetricaTopoApp {
                         </small>
                     </div>
                     <div class="card-footer">
-                        <small class="text-muted">
-                            <i class="bi bi-geo-alt"></i> ${project.stats?.points || 0} pontos
-                            <span class="ms-2"><i class="bi bi-image"></i> ${project.stats?.drawings || 0} desenhos</span>
-                        </small>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="bi bi-geo-alt"></i> ${project.stats?.points || 0} pts
+                                <span class="ms-1"><i class="bi bi-image"></i> ${project.stats?.drawings || 0} dwg</span>
+                            </small>
+                            <span class="badge bg-info" style="cursor:pointer" onclick="app.editWorkflow(${project.id})" title="Alterar Status">
+                                ${workflow.phase}
+                            </span>
+                        </div>
                     </div>
                 </div>
             </div>
-        `).join('');
+        `; }).join('');
+    }
+
+    async editWorkflow(projectId) {
+        const project = this.projects.find(p => p.id === projectId);
+        if (!project) return;
+
+        const settings = JSON.parse(project.settings || '{}');
+        const workflow = settings.workflow || { phase: 'Levantamento', status: 'Iniciado' };
+
+        const modal = document.createElement('div');
+        modal.className = 'modal fade';
+        modal.innerHTML = `
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Status do Fluxo de Trabalho</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Fase Atual</label>
+                            <select class="form-select" id="workflow-phase">
+                                <option value="Levantamento" ${workflow.phase === 'Levantamento' ? 'selected' : ''}>Levantamento de Campo</option>
+                                <option value="Processamento" ${workflow.phase === 'Processamento' ? 'selected' : ''}>Processamento / Cálculos</option>
+                                <option value="Desenho" ${workflow.phase === 'Desenho' ? 'selected' : ''}>Desenho / CAD</option>
+                                <option value="Documentação" ${workflow.phase === 'Documentação' ? 'selected' : ''}>Documentação Legal</option>
+                                <option value="SIGEF" ${workflow.phase === 'SIGEF' ? 'selected' : ''}>Submissão SIGEF/INCRA</option>
+                                <option value="Finalizado" ${workflow.phase === 'Finalizado' ? 'selected' : ''}>Projeto Finalizado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-primary" onclick="app.saveWorkflow(${projectId})">Atualizar Status</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        const bsModal = new bootstrap.Modal(modal);
+        bsModal.show();
+    }
+
+    async saveWorkflow(projectId) {
+        const project = this.projects.find(p => p.id === projectId);
+        const phase = document.getElementById('workflow-phase').value;
+        const settings = JSON.parse(project.settings || '{}');
+        settings.workflow = { phase, status: 'Atualizado em ' + new Date().toLocaleDateString() };
+
+        try {
+            const response = await fetch(`${this.apiBase}/projects/${projectId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: project.name,
+                    description: project.description,
+                    settings: settings
+                })
+            });
+            if ((await response.json()).success) {
+                this.showToast('Fluxo de trabalho atualizado', 'success');
+                bootstrap.Modal.getInstance(document.querySelector('.modal.show')).hide();
+                this.loadProjects();
+            }
+        } catch (error) {
+            this.showToast('Erro ao atualizar fluxo', 'error');
+        }
     }
 
     async createProject() {
@@ -464,6 +539,80 @@ class MetricaTopoApp {
 
     loadCADPage() {
         console.log('Carregando página CAD...');
+        this.loadSymbolsForCAD();
+        this.initCADCanvas();
+    }
+
+    async loadSymbolsForCAD() {
+        try {
+            const response = await fetch(`${this.apiBase}/symbols`);
+            const data = await response.json();
+
+            const cadLayers = document.getElementById('cad-layers');
+            if (!cadLayers) return;
+
+            cadLayers.innerHTML = '<h6>Inserir Símbolo</h6>';
+            const container = document.createElement('div');
+            container.className = 'd-flex flex-wrap gap-2';
+
+            if (data.success && data.symbols) {
+                data.symbols.slice(0, 20).forEach(sym => {
+                    const btn = document.createElement('div');
+                    btn.className = 'symbol-item p-1 border rounded text-center';
+                    btn.style.width = '60px';
+                    btn.style.cursor = 'pointer';
+                    btn.innerHTML = `
+                        <div style="height: 30px">${sym.svg}</div>
+                        <small style="font-size: 10px; display: block; overflow: hidden; white-space: nowrap">${sym.name}</small>
+                    `;
+                    btn.onclick = () => this.selectSymbolForPlacement(sym);
+                    container.appendChild(btn);
+                });
+            }
+            cadLayers.appendChild(container);
+        } catch (error) {
+            console.error('Erro ao carregar símbolos para CAD:', error);
+        }
+    }
+
+    initCADCanvas() {
+        const canvas = document.getElementById('cad-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        // Desenhar grid básico
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#f0f0f0';
+        for (let x = 0; x < canvas.width; x += 50) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+        }
+        for (let y = 0; y < canvas.height; y += 50) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
+
+        canvas.onclick = (e) => {
+            if (this.selectedSymbol) {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                this.placeSymbolOnCanvas(ctx, this.selectedSymbol, x, y);
+            }
+        };
+    }
+
+    selectSymbolForPlacement(symbol) {
+        this.selectedSymbol = symbol;
+        this.showToast(`Símbolo selecionado: ${symbol.name}. Clique no canvas para inserir.`, 'info');
+    }
+
+    placeSymbolOnCanvas(ctx, symbol, x, y) {
+        const img = new Image();
+        const svg64 = btoa(symbol.svg);
+        img.src = 'data:image/svg+xml;base64,' + svg64;
+        img.onload = () => {
+            ctx.drawImage(img, x - 10, y - 10, 20, 20);
+            this.showToast(`Símbolo ${symbol.name} inserido em (${x.toFixed(0)}, ${y.toFixed(0)})`, 'success');
+        };
     }
 
     loadGISPage() {
@@ -478,6 +627,7 @@ class MetricaTopoApp {
         console.log('Carregando página de ferramentas...');
         await this.loadSymbolCategories();
         await this.loadTemplates();
+        this.loadProjectsForSIGEF();
 
         // Add event listener for template type change
         const typeSelect = document.getElementById('document-type-select');
@@ -489,6 +639,11 @@ class MetricaTopoApp {
 
     async loadSymbolCategories() {
         try {
+            // Se estiver na página CAD, carregar símbolos para a barra lateral
+            if (this.currentPage === 'cad') {
+                this.loadSymbolsForCAD();
+            }
+
             const response = await fetch(`${this.apiBase}/symbols/categories`);
             const data = await response.json();
 
@@ -515,6 +670,194 @@ class MetricaTopoApp {
         } catch (error) {
             console.error('Erro ao carregar categorias de símbolos:', error);
         }
+    }
+
+    openPolygonalCalc() {
+        const modal = new bootstrap.Modal(document.getElementById('polygonalCalcModal'));
+        modal.show();
+
+        // Inicializar com algumas estações de exemplo se estiver vazio
+        const tbody = document.getElementById('poly-stations-body');
+        if (tbody.children.length === 0) {
+            this.polyStations = [
+                { nome: 'E-01', anguloHz: '90° 00\' 00"', dist: 100 },
+                { nome: 'E-02', anguloHz: '90° 00\' 00"', dist: 100 },
+                { nome: 'E-03', anguloHz: '90° 00\' 00"', dist: 100 },
+                { nome: 'M-01', anguloHz: '90° 00\' 00"', dist: 100 }
+            ];
+            this.renderPolyStations();
+        }
+    }
+
+    addPolyStation() {
+        if (!this.polyStations) this.polyStations = [];
+        this.polyStations.push({ nome: `E-${this.polyStations.length + 1}`, anguloHz: '00° 00\' 00"', dist: 0 });
+        this.renderPolyStations();
+    }
+
+    removePolyStation(index) {
+        this.polyStations.splice(index, 1);
+        this.renderPolyStations();
+    }
+
+    renderPolyStations() {
+        const tbody = document.getElementById('poly-stations-body');
+        if (!tbody) return;
+        tbody.innerHTML = this.polyStations.map((s, i) => `
+            <tr>
+                <td><input type="text" class="form-control form-control-sm" value="${s.nome}" onchange="app.polyStations[${i}].nome = this.value"></td>
+                <td><input type="text" class="form-control form-control-sm" value="${s.anguloHz}" onchange="app.polyStations[${i}].anguloHz = this.value"></td>
+                <td><input type="number" class="form-control form-control-sm" value="${s.dist}" onchange="app.polyStations[${i}].dist = parseFloat(this.value)"></td>
+                <td><button class="btn btn-outline-danger btn-sm" onclick="app.removePolyStation(${i})"><i class="bi bi-trash"></i></button></td>
+            </tr>
+        `).join('');
+    }
+
+    async processPolygonal() {
+        try {
+            const config = {
+                tipo: document.getElementById('calc-type').value,
+                metodoAjuste: document.getElementById('calc-method').value,
+                pontoInicial: {
+                    nome: 'START',
+                    x: parseFloat(document.getElementById('start-x').value),
+                    y: parseFloat(document.getElementById('start-y').value)
+                },
+                azInicialConhecido: this.parseGMS(document.getElementById('start-az').value),
+                estacoes: this.polyStations.map(s => ({
+                    nome: s.nome,
+                    anguloHz: this.parseGMS(s.anguloHz),
+                    distHorizontal: s.dist
+                }))
+            };
+
+            this.showToast('Processando cálculo...', 'info');
+            const response = await fetch(`${this.apiBase}/calculate/polygonal`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(config)
+            });
+
+            const result = await response.json();
+            this.lastPolyResult = result;
+
+            const resultArea = document.getElementById('poly-result-area');
+            if (result.erro) {
+                resultArea.innerHTML = `<span class="text-danger">ERRO: ${result.erro}</span>`;
+            } else {
+                // Formatar um resumo bonito no resultArea
+                let report = `POLIGONAL ${config.tipo.toUpperCase()} - ${result.resumo.aprovadoGeral ? '✅ APROVADA' : '❌ REPROVADA'}\n`;
+                report += `Erro Angular: ${result.angular.erroStr} | Erro Linear: ${result.linear.erroLinearStr}\n`;
+                report += `Precisão: ${result.linear.precisaoStr}\n`;
+                report += `--------------------------------------------------\n`;
+                report += `COORDENADAS AJUSTADAS:\n`;
+                result.coordenadas.forEach(c => {
+                    report += `${c.nome.padEnd(10)} | E: ${c.x.toFixed(4).padStart(12)} | N: ${c.y.toFixed(4).padStart(12)}\n`;
+                });
+                resultArea.innerText = report;
+            }
+        } catch (error) {
+            console.error('Erro no processamento:', error);
+            this.showToast('Erro ao processar cálculo', 'error');
+        }
+    }
+
+    parseGMS(gmsStr) {
+        if (!gmsStr) return 0;
+        const parts = gmsStr.match(/(\d+)°?\s*(\d*)'?\s*(\d*\.?\d*)"?/);
+        if (!parts) return parseFloat(gmsStr) || 0;
+
+        const g = parseFloat(parts[1]) || 0;
+        const m = parseFloat(parts[2]) || 0;
+        const s = parseFloat(parts[3]) || 0;
+
+        return g + (m / 60) + (s / 3600);
+    }
+
+    async loadProjectsForSIGEF() {
+        const select = document.getElementById('sigef-project-select');
+        if (!select) return;
+
+        try {
+            const response = await fetch(`${this.apiBase}/projects`);
+            const data = await response.json();
+
+            select.innerHTML = '<option value="">Selecione...</option>';
+            if (data.success && data.projects) {
+                data.projects.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id;
+                    opt.textContent = p.name;
+                    select.appendChild(opt);
+                });
+            }
+        } catch (error) {
+            console.error('Erro ao carregar projetos para SIGEF:', error);
+        }
+    }
+
+    async validateSIGEF() {
+        const projectId = document.getElementById('sigef-project-select').value;
+        if (!projectId) {
+            this.showToast('Selecione um projeto', 'warning');
+            return;
+        }
+
+        try {
+            this.showToast('Validando dados...', 'info');
+            const response = await fetch(`${this.apiBase}/validate/sigef/${projectId}`);
+            const result = await response.json();
+
+            this.displaySIGEFResults(result);
+        } catch (error) {
+            console.error('Erro na validação SIGEF:', error);
+            this.showToast('Erro ao validar projeto', 'error');
+        }
+    }
+
+    displaySIGEFResults(result) {
+        const body = document.getElementById('sigef-results-body');
+        if (!body) return;
+
+        let html = `<h6>Projeto: ${result.projectName}</h6>`;
+        html += `<p>Total de Pontos: ${result.totalPoints} | Válidos: <span class="text-success">${result.validPoints}</span> | Inválidos: <span class="text-danger">${result.invalidPoints}</span></p>`;
+        html += `<div class="alert ${result.overallValid ? 'alert-success' : 'alert-warning'}">`;
+        html += result.overallValid ? '✅ Projeto atende aos requisitos básicos do SIGEF.' : '⚠️ Foram encontrados problemas que podem impedir a certificação.';
+        html += '</div>';
+
+        html += '<div class="list-group overflow-auto" style="max-height: 400px;">';
+        result.pointReports.forEach(p => {
+            html += `
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">${p.name || 'Vértice sem nome'}</h6>
+                        <span class="badge ${p.valid ? 'bg-success' : 'bg-danger'}">${p.valid ? 'Válido' : 'Erro'}</span>
+                    </div>
+                    ${p.errors.map(e => `<p class="mb-0 text-danger small">• ${e}</p>`).join('')}
+                    ${p.warnings.map(w => `<p class="mb-0 text-warning small">• ${w}</p>`).join('')}
+                </div>
+            `;
+        });
+        html += '</div>';
+
+        body.innerHTML = html;
+        const modal = new bootstrap.Modal(document.getElementById('sigefResultsModal'));
+        modal.show();
+    }
+
+    exportPolyReport() {
+        if (!this.lastPolyResult) {
+            this.showToast('Realize um cálculo primeiro', 'warning');
+            return;
+        }
+
+        // Simular download de arquivo texto
+        const blob = new Blob([JSON.stringify(this.lastPolyResult, null, 2)], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'relatorio_poligonal.txt';
+        a.click();
     }
 
     async loadTemplates() {

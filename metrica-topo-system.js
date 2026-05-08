@@ -110,6 +110,9 @@ class MetricaTopoSystem {
 
         // Advanced Calculation endpoint
         this.app.post('/api/calculate/polygonal', (req, res) => this.calculatePolygonal(req, res));
+
+        // SIGEF Validation endpoint
+        this.app.get('/api/validate/sigef/:projectId', (req, res) => this.validateSIGEF(req, res));
         
         // Serve static files
         this.app.use(express.static('public'));
@@ -258,6 +261,22 @@ class MetricaTopoSystem {
                     exports: ['json', 'csv', 'xlsx', 'dxf', 'pdf']
                 }
             });
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    }
+
+    async validateSIGEF(req, res) {
+        try {
+            const { projectId } = req.params;
+            const project = this.db.prepare('SELECT * FROM projects WHERE id = ?').get(projectId);
+            const points = this.db.prepare('SELECT * FROM points WHERE project_id = ?').all(projectId);
+
+            const SIGEFValidator = require('./modules/SIGEFValidator');
+            const validator = new SIGEFValidator();
+            const result = validator.validateProject(project, points);
+
+            res.json(result);
         } catch (error) {
             res.status(500).json({ error: error.message });
         }

@@ -155,12 +155,13 @@ class PolygonalCalculator {
         let somaTeoricoInt, erroAngular;
 
         if (tipo === 'fechada') {
-            // Soma dos ângulos internos = (n) * 180  (pois n estações = n vértices do polígono)
-            somaTeoricoInt = (n) * 180;
-            // Outra verificação: azimute final deve voltar ao inicial
-            const azFinalCalculado = azimutes[azimutes.length - 1];
-            // Erro = soma medida - soma teórica
-            erroAngular = somaAngulos - somaTeoricoInt;
+            // Soma dos ângulos internos = (n - 2) * 180 para polígono de n lados
+            // Mas aqui 'n' é o número de estações/vértices.
+            somaTeoricoInt = (n - 2) * 180;
+
+            // Alternativamente, se usarmos azimutes, o azimute final deve ser igual ao inicial
+            const azFinalCalc = azimutes[azimutes.length - 1];
+            erroAngular = azFinalCalc - azInicial;
         } else if (tipo === 'enquadrada') {
             // Az final calculado vs Az final conhecido
             const azFinalCalc = azimutes[azimutes.length - 1];
