@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Métrica TOPO - Sistema Topográfico Completo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-geo-alt"></i>
+                Métrica TOPO
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-page="dashboard">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="projects">
+                            <i class="bi bi-folder"></i> Projetos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="upload">
+                            <i class="bi bi-cloud-upload"></i> Upload
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="cad">
+                            <i class="bi bi-bounding-box"></i> CAD
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="gis">
+                            <i class="bi bi-map"></i> GIS
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="reports">
+                            <i class="bi bi-file-earmark-text"></i> Relatórios
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <span class="navbar-text me-3">
+                        <i class="bi bi-circle-fill text-success"></i>
+                        <span id="system-status">Online</span>
+                    </span>
+                    <button class="btn btn-outline-light btn-sm" onclick="checkSystemStatus()">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-3">
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page-content">
+            <div class="row">
+                <div class="col-12">
+                    <h2><i class="bi bi-speedometer2"></i> Dashboard</h2>
+                    <p class="text-muted">Visão geral do sistema Métrica TOPO</p>
+                </div>
+            </div>
+
+            <!-- Status Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">Projetos</h5>
+                                    <h3 id="projects-count">-</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-folder fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">Pontos</h5>
+                                    <h3 id="points-count">-</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-geo fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">Desenhos</h5>
+                                    <h3 id="drawings-count">-</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-bounding-box fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h5 class="card-title">Medições</h5>
+                                    <h3 id="measurements-count">-</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-rulers fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Capabilities -->
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="bi bi-gear"></i> Capacidades do Sistema</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="capability-item">
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        CAD (Desenhos)
+                                    </div>
+                                    <div class="capability-item">
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        GIS (Geoprocessamento)
+                                    </div>
+                                    <div class="capability-item">
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        Dados de Campo
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="capability-item">
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        Banco de Dados
+                                    </div>
+                                    <div class="capability-item">
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        Relatórios
+                                    </div>
+                                    <div class="capability-item">
+                                        <i class="bi bi-check-circle-fill text-success"></i>
+                                        Exportação
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="bi bi-download"></i> Formatos Suportados</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="format-item">
+                                        <i class="bi bi-file-earmark-excel text-success"></i>
+                                        Excel (.xlsx, .xls)
+                                    </div>
+                                    <div class="format-item">
+                                        <i class="bi bi-file-earmark-code text-success"></i>
+                                        DXF/DWG
+                                    </div>
+                                    <div class="format-item">
+                                        <i class="bi bi-file-earmark-image text-success"></i>
+                                        Imagens
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="format-item">
+                                        <i class="bi bi-file-earmark-text text-success"></i>
+                                        CSV/TXT
+                                    </div>
+                                    <div class="format-item">
+                                        <i class="bi bi-file-earmark-pdf text-success"></i>
+                                        PDF
+                                    </div>
+                                    <div class="format-item">
+                                        <i class="bi bi-file-earmark-map text-success"></i>
+                                        Shapefile
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Projects -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5><i class="bi bi-clock-history"></i> Projetos Recentes</h5>
+                            <button class="btn btn-sm btn-outline-primary" onclick="showPage('projects')">
+                                Ver Todos
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Nome</th>
+                                            <th>Pontos</th>
+                                            <th>Desenhos</th>
+                                            <th>Atualizado</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recent-projects">
+                                        <tr>
+                                            <td colspan="5" class="text-center">
+                                                <i class="bi bi-hourglass-split"></i> Carregando...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects Page -->
+        <div id="projects-page" class="page-content" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h2><i class="bi bi-folder"></i> Projetos</h2>
+                            <p class="text-muted">Gerenciar projetos topográficos</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="showCreateProjectModal()">
+                            <i class="bi bi-plus-circle"></i> Novo Projeto
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Nome</th>
+                                            <th>Descrição</th>
+                                            <th>Pontos</th>
+                                            <th>Desenhos</th>
+                                            <th>Criado</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="projects-table">
+                                        <tr>
+                                            <td colspan="7" class="text-center">
+                                                <i class="bi bi-hourglass-split"></i> Carregando...
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Page -->
+        <div id="upload-page" class="page-content" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <h2><i class="bi bi-cloud-upload"></i> Upload de Arquivos</h2>
+                    <p class="text-muted">Importar dados de campo, desenhos e arquivos GIS</p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Selecionar Arquivo</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="upload-form" enctype="multipart/form-data">
+                                <div class="mb-3">
+                                    <label for="file-input" class="form-label">Arquivo</label>
+                                    <input type="file" class="form-control" id="file-input" accept=".xlsx,.xls,.csv,.txt,.dxf,.dwg,.shp,.dbf,.geojson,.kml">
+                                    <div class="form-text">
+                                        Formatos suportados: Excel, CSV, TXT, DXF, DWG, Shapefile, GeoJSON, KML
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="project-select" class="form-label">Projeto</label>
+                                    <select class="form-select" id="project-select" required>
+                                        <option value="">Selecione um projeto...</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="data-type" class="form-label">Tipo de Dados</label>
+                                    <select class="form-select" id="data-type">
+                                        <option value="auto">Detecção Automática</option>
+                                        <option value="field-data">Dados de Campo</option>
+                                        <option value="cad">Desenho CAD</option>
+                                        <option value="gis">Dados GIS</option>
+                                        <option value="coordinates">Coordenadas</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-upload"></i> Enviar Arquivo
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Formatos Suportados</h5>
+                        </div>
+                        <div class="card-body">
+                            <h6>Dados de Campo</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-file-earmark-excel text-success"></i> Excel (.xlsx, .xls)</li>
+                                <li><i class="bi bi-file-earmark-text text-success"></i> CSV</li>
+                                <li><i class="bi bi-file-earmark-text text-success"></i> TXT (SIGMAS)</li>
+                                <li><i class="bi bi-file-earmark-code text-success"></i> GSI/SDR</li>
+                            </ul>
+                            <h6>Desenhos CAD</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-file-earmark-code text-success"></i> DXF</li>
+                                <li><i class="bi bi-file-earmark-code text-warning"></i> DWG (limitado)</li>
+                                <li><i class="bi bi-file-earmark-image text-success"></i> Imagens</li>
+                            </ul>
+                            <h6>Dados GIS</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="bi bi-file-earmark-map text-success"></i> Shapefile</li>
+                                <li><i class="bi bi-file-earmark-code text-success"></i> GeoJSON</li>
+                                <li><i class="bi bi-file-earmark-code text-success"></i> KML</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Progress -->
+            <div class="row mt-3" id="upload-progress" style="display: none;">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6>Progresso do Upload</h6>
+                            <div class="progress">
+                                <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <div id="upload-status" class="mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CAD Page -->
+        <div id="cad-page" class="page-content" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <h2><i class="bi bi-bounding-box"></i> Visualização CAD</h2>
+                    <p class="text-muted">Análise e visualização de desenhos técnicos</p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Visualizador CAD</h5>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="cad-canvas" width="800" height="600" style="border: 1px solid #ddd; width: 100%;"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Propriedades do Desenho</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="cad-properties">
+                                <p class="text-muted">Nenhum desenho carregado</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <h5>Camadas</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="cad-layers">
+                                <p class="text-muted">Nenhuma camada disponível</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GIS Page -->
+        <div id="gis-page" class="page-content" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <h2><i class="bi bi-map"></i> Sistema de Informações Geográficas</h2>
+                    <p class="text-muted">Processamento e visualização de dados geoespaciais</p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Mapa Interativo</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="gis-map" style="height: 600px; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+                                <div class="text-center">
+                                    <i class="bi bi-map fs-1 text-muted"></i>
+                                    <p class="text-muted">Mapa será carregado aqui</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Informações GIS</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="gis-info">
+                                <p class="text-muted">Nenhum dado GIS carregado</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <h5>Sistema de Coordenadas</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="coordinate-system">
+                                <p class="text-muted">Não definido</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Page -->
+        <div id="reports-page" class="page-content" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <h2><i class="bi bi-file-earmark-text"></i> Relatórios</h2>
+                    <p class="text-muted">Gerar relatórios detalhados dos projetos</p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Gerar Relatório</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="report-form">
+                                <div class="mb-3">
+                                    <label for="report-project" class="form-label">Projeto</label>
+                                    <select class="form-select" id="report-project" required>
+                                        <option value="">Selecione um projeto...</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="report-format" class="form-label">Formato</label>
+                                    <select class="form-select" id="report-format">
+                                        <option value="json">JSON</option>
+                                        <option value="pdf">PDF</option>
+                                        <option value="excel">Excel</option>
+                                        <option value="html">HTML</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-file-earmark-text"></i> Gerar Relatório
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Relatórios Gerados</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="reports-list">
+                                <p class="text-muted">Nenhum relatório gerado</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Create Project Modal -->
+    <div class="modal fade" id="createProjectModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Novo Projeto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="create-project-form">
+                        <div class="mb-3">
+                            <label for="project-name" class="form-label">Nome do Projeto</label>
+                            <input type="text" class="form-control" id="project-name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="project-description" class="form-label">Descrição</label>
+                            <textarea class="form-control" id="project-description" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="createProject()">Criar Projeto</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+        <div id="toast" class="toast" role="alert">
+            <div class="toast-header">
+                <strong class="me-auto">Métrica TOPO</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body" id="toast-body">
+                Mensagem
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app-fixed.js"></script>
+</body>
+</html>

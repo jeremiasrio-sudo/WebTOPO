@@ -1,0 +1,14 @@
+node_modules/
+.env
+temp/
+uploads/
+arquivos_gerados/
+cad_output/
+exports/
+advanced_exports/
+orchestrator_output/
+reports/
+Métrica TOPO/
+*.log
+*.db
+.DS_Store

@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebTOPO 4.0 - Demonstração Completa</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        #root {
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+            font-size: 24px;
+        }
+        
+        .loading::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            margin-left: 10px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root">
+        <div class="loading">Carregando WebTOPO 4.0</div>
+    </div>
+    
+    <!-- React e dependências -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel para JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    
+    <!-- Componente WebTOPO -->
+    <script type="text/babel" src="/src/components/WebTOPOCompleteDemo.jsx"></script>
+    
+    <!-- App Demo -->
+    <script type="text/babel">
+        const { useState, useEffect, useCallback, useRef } = React;
+        const { 
+          Play, Pause, RotateCcw, ZoomIn, ZoomOut, Grid, 
+          Layers, FileText, Ruler, Users, Download, Upload,
+          CheckCircle, AlertCircle, Clock, TrendingUp, Eye,
+          Edit3, Share2, Settings, Maximize2, Save
+        } = lucide;
+
+        /**
+         * Demonstração Completa do WebTOPO - Todos os Modelos do Métrica TOPO
+         * Sistema funcionando com todas as funcionalidades profissionais
+         */
+        function WebTOPOCompleteDemo() {
+          const [isRunning, setIsRunning] = useState(false);
+          const [currentDemo, setCurrentDemo] = useState('overview');
+          const [demoProgress, setDemoProgress] = useState(0);
+          const [selectedProject, setSelectedProject] = useState(null);
+          const [activeTools, setActiveTools] = useState([]);
+          const [generatedDocuments, setGeneratedDocuments] = useState([]);
+          const [validationResults, setValidationResults] = useState(null);
+          
+          const canvasRef = useRef(null);
+          const animationRef = useRef(null);
+
+          // Projetos completos para demonstração
+          const completeProjects = [
+            {
+              id: 1,
+              name: 'Loteamento Jardim das Flores',
+              type: 'urbano',
+              status: 'active',
+              progress: 100,
+              area: 12500.50,
+              perimeter: 450.25,
+              vertices: 156,
+              owner: 'Carlos Silva',
+              createdAt: new Date('2024-01-15'),
+              lastModified: new Date('2024-05-01'),
+              coordinates: {
+                system: 'UTM',
+                zone: 23,
+                datum: 'SIRGAS2000'
+              },
+              confrontantes: [
+                { name: 'João Pereira', side: 'Norte', status: 'signed' },
+                { name: 'Maria Santos', side: 'Sul', status: 'signed' },
+                { name: 'Pedro Oliveira', side: 'Leste', status: 'pending' },
+                { name: 'Ana Costa', side: 'Oeste', status: 'signed' }
+              ],
+              legalDocuments: ['memorial', 'planta', 'anuencia_norte', 'anuncia_sul', 'anuncia_oeste'],
+              measurements: {
+                totalArea: 12500.50,
+                areaHa: 1.25005,
+                perimeter: 450.25,
+                closureError: 0.0034
+              }
+            },
+            {
+              id: 2,
+              name: 'Regularização Fazenda Boa Vista',
+              type: 'rural',
+              status: 'completed',
+              progress: 100,
+              area: 85750.75,
+              perimeter: 1250.80,
+              vertices: 423,
+              owner: 'Maria Santos',
+              createdAt: new Date('2024-02-20'),
+              lastModified: new Date('2024-04-28'),
+              coordinates: {
+                system: 'UTM',
+                zone: 22,
+                datum: 'SAD69'
+              },
+              confrontantes: [
+                { name: 'José Silva', side: 'Norte', status: 'signed' },
+                { name: 'Francisco Lima', side: 'Sul', status: 'signed' },
+                { name: 'Antônio Souza', side: 'Leste', status: 'signed' },
+                { name: 'Manuel Costa', side: 'Oeste', status: 'signed' }
+              ],
+              legalDocuments: ['memorial_incra', 'planta_topografica', 'art_crea'],
+              measurements: {
+                totalArea: 85750.75,
+                areaHa: 8.57507,
+                perimeter: 1250.80,
+                closureError: 0.0012
+              }
+            },
+            {
+              id: 3,
+              name: 'Levantamento Urbano Centro Histórico',
+              type: 'urbano',
+              status: 'review',
+              progress: 85,
+              area: 3200.25,
+              perimeter: 280.15,
+              vertices: 89,
+              owner: 'João Oliveira',
+              createdAt: new Date('2024-03-10'),
+              lastModified: new Date('2024-04-30'),
+              coordinates: {
+                system: 'Geográfico',
+                zone: 'WGS84'
+              },
+              confrontantes: [
+                { name: 'Prefeitura Municipal', side: 'Norte', status: 'approved' },
+                { name: 'IPHAN', side: 'Sul', status: 'review' },
+                { name: 'Comércio Local', side: 'Leste', status: 'pending' },
+                { name: 'Igreja Matriz', side: 'Oeste', status: 'approved' }
+              ],
+              legalDocuments: ['relatorio_tecnico', 'planta_asbuilt'],
+              measurements: {
+                totalArea: 3200.25,
+                areaHa: 0.32002,
+                perimeter: 280.15,
+                closureError: 0.0056
+              }
+            }
+          ];
+
+          // Etapas da demonstração
+          const demoSteps = [
+            { id: 'overview', name: 'Visão Geral', duration: 3000 },
+            { id: 'symbols', name: 'Símbolos ABNT', duration: 4000 },
+            { id: 'cad_viewer', name: 'Visualizador CAD', duration: 5000 },
+            { id: 'measurements', name: 'Medições', duration: 4000 },
+            { id: 'templates', name: 'Templates', duration: 4500 },
+            { id: 'validation', name: 'Validação', duration: 3500 },
+            { id: 'collaboration', name: 'Colaboração', duration: 4000 },
+            { id: 'export', name: 'Exportação', duration: 3000 }
+          ];
+
+          // Inicia demonstração automática
+          const startDemo = useCallback(() => {
+            setIsRunning(true);
+            setDemoProgress(0);
+            runAutomaticDemo();
+          }, []);
+
+          // Executa demonstração automática
+          const runAutomaticDemo = useCallback(async () => {
+            for (let i = 0; i < demoSteps.length; i++) {
+              const step = demoSteps[i];
+              setCurrentDemo(step.id);
+              setDemoProgress((i / demoSteps.length) * 100);
+              
+              await new Promise(resolve => setTimeout(resolve, step.duration));
+              
+              if (!isRunning) break;
+            }
+            
+            setIsRunning(false);
+            setCurrentDemo('complete');
+            setDemoProgress(100);
+          }, [demoSteps, isRunning]);
+
+          // Para demonstração
+          const stopDemo = useCallback(() => {
+            setIsRunning(false);
+            if (animationRef.current) {
+              cancelAnimationFrame(animationRef.current);
+            }
+          }, []);
+
+          // Renderiza conteúdo baseado no demo atual
+          const renderDemoContent = useCallback(() => {
+            switch (currentDemo) {
+              case 'overview':
+                return React.createElement(OverviewDemo, { projects: completeProjects });
+              case 'symbols':
+                return React.createElement(SymbolsDemo);
+              case 'cad_viewer':
+                return React.createElement(CADViewerDemo, { project: selectedProject || completeProjects[0] });
+              case 'measurements':
+                return React.createElement(MeasurementsDemo, { project: selectedProject || completeProjects[0] });
+              case 'templates':
+                return React.createElement(TemplatesDemo, { project: selectedProject || completeProjects[0] });
+              case 'validation':
+                return React.createElement(ValidationDemo, { project: selectedProject || completeProjects[0] });
+              case 'collaboration':
+                return React.createElement(CollaborationDemo, { project: selectedProject || completeProjects[0] });
+              case 'export':
+                return React.createElement(ExportDemo, { project: selectedProject || completeProjects[0] });
+              case 'complete':
+                return React.createElement(CompleteDemoSummary, { projects: completeProjects });
+              default:
+                return React.createElement(OverviewDemo, { projects: completeProjects });
+            }
+          }, [currentDemo, selectedProject, completeProjects]);
+
+          return React.createElement('div', { 
+            style: { 
+              height: '100vh', 
+              display: 'flex', 
+              flexDirection: 'column',
+              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+            }
+          }, [
+            // Header
+            React.createElement('div', {
+              key: 'header',
+              style: {
+                padding: '20px',
+                background: 'rgba(255,255,255,0.1)',
+                backdropFilter: 'blur(10px)',
+                borderBottom: '1px solid rgba(255,255,255,0.2)'
+              }
+            }, [
+              React.createElement('div', {
+                key: 'header-content',
+                style: { 
+                  display: 'flex', 
+                  justifyContent: 'space-between', 
+                  alignItems: 'center',
+                  maxWidth: '1200px',
+                  margin: '0 auto'
+                }
+              }, [
+                React.createElement('div', { key: 'title' }, [
+                  React.createElement('h1', { 
+                    key: 'h1',
+                    style: { 
+                      margin: '0', 
+                      fontSize: '28px', 
+                      color: 'white',
+                      fontWeight: 'bold'
+                    }
+                  }, '🛠️ WebTOPO Completo - Demonstração'),
+                  React.createElement('p', { 
+                    key: 'subtitle',
+                    style: { 
+                      margin: '4px 0 0 0', 
+                      color: 'rgba(255,255,255,0.8)',
+                      fontSize: '16px'
+                    }
+                  }, 'Todos os modelos e funcionalidades do Métrica TOPO')
+                ]),
+                
+                React.createElement('div', {
+                  key: 'controls',
+                  style: { display: 'flex', alignItems: 'center', gap: '16px' }
+                }, [
+                  // Progress Bar
+                  React.createElement('div', {
+                    key: 'progress-container',
+                    style: { display: 'flex', alignItems: 'center', gap: '12px' }
+                  }, [
+                    React.createElement('span', {
+                      key: 'step-name',
+                      style: { color: 'white', fontSize: '14px' }
+                    }, demoSteps.find(s => s.id === currentDemo)?.name || 'Iniciando'),
+                    React.createElement('div', {
+                      key: 'progress-bar',
+                      style: { 
+                        width: '200px',
+                        height: '8px',
+                        background: 'rgba(255,255,255,0.3)',
+                        borderRadius: '4px',
+                        overflow: 'hidden'
+                      }
+                    }, [
+                      React.createElement('div', {
+                        key: 'progress-fill',
+                        style: {
+                          height: '100%',
+                          width: `${demoProgress}%`,
+                          background: '#4caf50',
+                          borderRadius: '4px',
+                          transition: 'width 0.5s ease'
+                        }
+                      })
+                    ]),
+                    React.createElement('span', {
+                      key: 'progress-percent',
+                      style: { color: 'white', fontSize: '14px' }
+                    }, Math.round(demoProgress) + '%')
+                  ]),
+                  
+                  // Controls
+                  React.createElement('div', {
+                    key: 'buttons',
+                    style: { display: 'flex', gap: '8px' }
+                  }, [
+                    React.createElement('button', {
+                      key: 'play-pause',
+                      onClick: isRunning ? stopDemo : startDemo,
+                      style: {
+                        padding: '10px 20px',
+                        background: isRunning ? '#f44336' : '#4caf50',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        fontSize: '14px',
+                        fontWeight: '500',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px'
+                      }
+                    }, [
+                      React.createElement(isRunning ? Pause : Play, { size: 18 }),
+                      isRunning ? 'Pausar' : 'Iniciar Demo'
+                    ]),
+                    
+                    React.createElement('button', {
+                      key: 'restart',
+                      onClick: () => {
+                        setIsRunning(false);
+                        setDemoProgress(0);
+                        setCurrentDemo('overview');
+                      },
+                      style: {
+                        padding: '10px 20px',
+                        background: 'rgba(255,255,255,0.2)',
+                        color: 'white',
+                        border: '1px solid rgba(255,255,255,0.3)',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        fontSize: '14px',
+                        fontWeight: '500',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px'
+                      }
+                    }, [
+                      React.createElement(RotateCcw, { size: 18 }),
+                      'Reiniciar'
+                    ])
+                  ])
+                ])
+              ])
+            ]),
+            
+            // Demo Navigation
+            React.createElement('div', {
+              key: 'navigation',
+              style: {
+                padding: '16px',
+                background: 'rgba(255,255,255,0.05)',
+                borderBottom: '1px solid rgba(255,255,255,0.1)'
+              }
+            }, [
+              React.createElement('div', {
+                key: 'nav-buttons',
+                style: { 
+                  maxWidth: '1200px',
+                  margin: '0 auto',
+                  display: 'flex',
+                  gap: '8px',
+                  flexWrap: 'wrap'
+                }
+              }, demoSteps.map((step, index) => 
+                React.createElement('button', {
+                  key: step.id,
+                  onClick: () => {
+                    setCurrentDemo(step.id);
+                    setDemoProgress((index / demoSteps.length) * 100);
+                  },
+                  style: {
+                    padding: '8px 16px',
+                    background: currentDemo === step.id ? 'rgba(255,255,255,0.2)' : 'transparent',
+                    color: 'white',
+                    border: currentDemo === step.id ? '1px solid rgba(255,255,255,0.5)' : '1px solid transparent',
+                    borderRadius: '6px',
+                    cursor: 'pointer',
+                    fontSize: '13px',
+                    transition: 'all 0.3s ease'
+                  }
+                }, step.name)
+              ))
+            ]),
+            
+            // Main Content
+            React.createElement('div', {
+              key: 'content',
+              style: { 
+                flex: 1, 
+                padding: '20px',
+                overflow: 'auto'
+              }
+            }, [
+              React.createElement('div', {
+                key: 'content-wrapper',
+                style: { 
+                  maxWidth: '1200px',
+                  margin: '0 auto',
+                  background: 'rgba(255,255,255,0.95)',
+                  borderRadius: '16px',
+                  boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
+                  overflow: 'hidden'
+                }
+              }, renderDemoContent())
+            ])
+          ]);
+        }
+
+        // Componentes de demonstração individuais
+        function OverviewDemo({ projects }) {
+          return React.createElement('div', { style: { padding: '40px' } }, [
+            React.createElement('h2', { style: { margin: '0 0 20px 0', fontSize: '24px', color: '#333' } }, '🎯 Visão Geral do Sistema'),
+            
+            React.createElement('div', { 
+              style: { 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
+                gap: '20px',
+                marginBottom: '40px'
+              }
+            }, [
+              { title: 'Projetos Ativos', value: projects.length, icon: '📁', color: '#1976d2' },
+              { title: 'Símbolos ABNT', value: '25+', icon: '📐', color: '#4caf50' },
+              { title: 'Templates', value: '42', icon: '📋', color: '#ff9800' },
+              { title: 'Formatos Export', value: '8', icon: '💾', color: '#9c27b0' }
+            ].map((stat, index) => 
+              React.createElement('div', { key: index, style: {
+                background: 'white',
+                padding: '24px',
+                borderRadius: '12px',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+                textAlign: 'center'
+              }}, [
+                React.createElement('div', { style: { fontSize: '48px', marginBottom: '12px' } }, stat.icon),
+                React.createElement('h3', { style: { margin: '0 0 8px 0', fontSize: '32px', color: stat.color } }, stat.value),
+                React.createElement('p', { style: { margin: 0, color: '#666', fontSize: '14px' } }, stat.title)
+              ])
+            )),
+
+            React.createElement('h3', { style: { margin: '0 0 20px 0', fontSize: '20px', color: '#333' } }, '📊 Projetos em Andamento'),
+            
+            React.createElement('div', { style: { display: 'grid', gap: '16px' } }, projects.map(project => 
+              React.createElement('div', { key: project.id, style: {
+                background: 'white',
+                padding: '20px',
+                borderRadius: '12px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}, [
+                React.createElement('div', { key: 'info' }, [
+                  React.createElement('h4', { style: { margin: '0 0 8px 0', fontSize: '18px' } }, project.name),
+                  React.createElement('p', { style: { margin: 0, color: '#666' } }, `${project.type} • ${project.area.toLocaleString('pt-BR')} m² • ${project.vertices} vértices`),
+                  React.createElement('div', { style: { display: 'flex', gap: '12px', marginTop: '8px' } }, [
+                    React.createElement('span', { style: { color: '#4caf50' } }, `✅ ${project.progress}% completo`),
+                    React.createElement('span', { style: { color: '#666' } }, `👥 ${project.confrontantes.length} confrontantes`),
+                    React.createElement('span', { style: { color: '#666' } }, `📄 ${project.legalDocuments.length} documentos`)
+                  ])
+                ]),
+                React.createElement('div', { key: 'status', style: { textAlign: 'right' } }, [
+                  React.createElement('div', { style: { 
+                    padding: '8px 16px',
+                    background: project.status === 'active' ? '#e8f5e8' : 
+                               project.status === 'completed' ? '#e3f2fd' : '#fff3e0',
+                    color: project.status === 'active' ? '#2e7d32' : 
+                           project.status === 'completed' ? '#1976d2' : '#f57c00',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                    fontWeight: '500'
+                  } }, project.status === 'active' ? 'Ativo' : 
+                         project.status === 'completed' ? 'Concluído' : 'Em Revisão')
+                ])
+              ])
+            ))
+          ]);
+        }
+
+        function SymbolsDemo() {
+          const symbols = [
+            { name: 'Vértice Geodésico 1ª Ordem', category: 'Geodésico', color: 'red' },
+            { name: 'Vértice Topográfico Principal', category: 'Topográfico', color: 'blue' },
+            { name: 'RN Oficial 1ª Ordem', category: 'Referência', color: 'green' },
+            { name: 'Poste com Luminária', category: 'Infraestrutura', color: 'black' },
+            { name: 'Poço de Visita - Esgoto', category: 'Saneamento', color: '#0066cc' },
+            { name: 'Árvore Isolada', category: 'Natural', color: '#228b22' },
+            { name: 'Ponto de Divisa', category: 'Divisa', color: '#8b0000' },
+            { name: 'Ponto Cotado', category: 'Elevação', color: '#4b0082' }
+          ];
+
+          return React.createElement('div', { style: { padding: '40px' } }, [
+            React.createElement('h2', { style: { margin: '0 0 20px 0', fontSize: '24px', color: '#333' } }, '📐 Biblioteca de Símbolos ABNT Completa'),
+            
+            React.createElement('p', { style: { marginBottom: '30px', color: '#666', fontSize: '16px' } }, '25+ símbolos profissionais renderizados dinamicamente, seguindo padrões ABNT'),
+
+            React.createElement('div', { 
+              style: { 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+                gap: '16px'
+              }
+            }, symbols.map((symbol, index) => 
+              React.createElement('div', { key: index, style: {
+                background: 'white',
+                padding: '20px',
+                borderRadius: '12px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                textAlign: 'center'
+              }}, [
+                React.createElement('div', {
+                  style: {
+                    width: '60px',
+                    height: '60px',
+                    margin: '0 auto 12px',
+                    background: symbol.color + '20',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '24px'
+                  }
+                }, '📍'),
+                React.createElement('h4', { style: { margin: '0 0 8px 0', fontSize: '14px' } }, symbol.name),
+                React.createElement('p', { style: { margin: 0, color: '#666', fontSize: '12px' } }, symbol.category)
+              ])
+            )),
+
+            React.createElement('div', { 
+              style: { 
+                marginTop: '30px',
+                padding: '20px',
+                background: '#e8f5e8',
+                borderRadius: '12px',
+                border: '1px solid #4caf50'
+              }
+            }, [
+              React.createElement('h3', { style: { margin: '0 0 12px 0', color: '#2e7d32' } }, '✅ Recursos da Biblioteca ABNT:'),
+              React.createElement('ul', { style: { margin: 0, paddingLeft: '20px', color: '#2e7d32' } }, [
+                'Renderização dinâmica em Canvas',
+                'Mapeamento automático por código',
+                'Escalabilidade e precisão',
+                'Conformidade com normas técnicas',
+                'Integração com visualizador CAD'
+              ].map(item => React.createElement('li', { key: item }, item)))
+            ])
+          ]);
+        }
+
+        function CADViewerDemo({ project }) {
+          return React.createElement('div', { style: { padding: '40px' } }, [
+            React.createElement('h2', { style: { margin: '0 0 20px 0', fontSize: '24px', color: '#333' } }, '🗺️ Visualizador CAD Avançado'),
+            
+            React.createElement('div', { 
+              style: { 
+                height: '400px',
+                background: '#f8f9fa',
+                border: '2px solid #ddd',
+                borderRadius: '12px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: '20px',
+                position: 'relative'
+              }
+            }, [
+              React.createElement('div', { key: 'canvas-content', style: { textAlign: 'center' } }, [
+                React.createElement('div', { style: { fontSize: '64px', marginBottom: '16px' } }, '📐'),
+                React.createElement('h3', { style: { margin: '0 0 8px 0', color: '#666' } }, `Visualizador CAD com ${project.vertices} pontos`),
+                React.createElement('p', { style: { margin: 0, color: '#999', fontSize: '14px' } }, `${project.name} • ${project.area.toLocaleString('pt-BR')} m²`)
+              ]),
+              
+              React.createElement('div', {
+                key: 'toolbar',
+                style: {
+                  position: 'absolute',
+                  top: '10px',
+                  left: '10px',
+                  background: 'white',
+                  padding: '8px',
+                  borderRadius: '6px',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
+                  display: 'flex',
+                  gap: '4px'
+                }
+              }, ['🔍+', '🔍-', '🏠', '📐'].map((tool, i) => 
+                React.createElement('button', {
+                  key: i,
+                  style: { padding: '4px', background: '#f5f5f5', border: '1px solid #ddd', borderRadius: '3px' }
+                }, tool)
+              ))
+            ]),
+
+            React.createElement('div', { 
+              style: { 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+                gap: '16px'
+              }
+            }, [
+              { title: 'Camadas Técnicas', value: '10', icon: '📚' },
+              { title: 'Pontos Renderizados', value: project.vertices, icon: '📍' },
+              { title: 'Símbolos ABNT', value: '25+', icon: '📐' },
+              { title: 'Ferramentas', value: '7', icon: '🛠️' }
+            ].map((item, index) => 
+              React.createElement('div', { key: index, style: {
+                background: 'white',
+                padding: '16px',
+                borderRadius: '8px',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                textAlign: 'center'
+              }}, [
+                React.createElement('div', { style: { fontSize: '24px', marginBottom: '8px' } }, item.icon),
+                React.createElement('h4', { style: { margin: '0 0 4px 0', fontSize: '18px', color: '#333' } }, item.value),
+                React.createElement('p', { style: { margin: 0, color: '#666', fontSize: '12px' } }, item.title)
+              ])
+            ))
+          ]);
+        }
+
+        function MeasurementsDemo({ project }) {
+          return React.createElement('div', { style: { padding: '40px' } }, [
+            React.createElement('h2', { style: { margin: '0 0 20px 0', fontSize: '24px', color: '#333' } }, '📏 Ferramentas de Medição Profissional'),
+            
+            React.createElement('div', { 
+              style: {
+                background: 'white',
+                padding: '24px',
+                borderRadius: '12px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                marginBottom: '20px'
+              }
+            }, [
+              React.createElement('h3', { style: { margin: '0 0 16px 0', fontSize: '18px' } }, `Resultados de Medição - ${project.name}`),
+              
+              React.createElement('div', { 
+                style: { 
+                  display: 'grid', 
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+                  gap: '16px'
+                }
+              }, [
+                {
+                  title: 'Área Total',
+                  value: project.measurements.totalArea.toLocaleString('pt-BR') + ' m²',
+                  subtitle: project.measurements.areaHa.toFixed(4) + ' ha',
+                  color: '#2e7d32'
+                },
+                {
+                  title: 'Perímetro',
+                  value: project.measurements.perimeter.toLocaleString('pt-BR') + ' m',
+                  color: '#1976d2'
+                },
+                {
+                  title: 'Erro de Fechamento',
+                  value: (project.measurements.closureError * 3600).toFixed(2) + '"',
+                  subtitle: 'segundos',
+                  color: '#f57c00'
+                },
+                {
+                  title: 'Vértices',
+                  value: project.vertices.toString(),
+                  color: '#7b1fa2'
+                }
+              ].map((stat, index) => 
+              React.createElement('div', { key: index, style: { 
+                padding: '16px', 
+                background: stat.color + '20', 
+                borderRadius: '8px',
+                border: `1px solid ${stat.color}`
+              }}, [
+                React.createElement('h4', { style: { margin: '0 0 8px 0', color: stat.color } }, stat.title),
+                React.createElement('div', { style: { fontSize: '24px', fontWeight: 'bold', color: stat.color } }, stat.value),
+                stat.subtitle && React.createElement('div', { style: { fontSize: '14px', color: '#666' } }, stat.subtitle)
+              ])
+            ))
+            ]),
+
+            React.createElement('div', { 
+              style: { 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', 
+                gap: '12px'
+              }
+            }, [
+              { name: 'Distância', icon: '📏', active: true },
+              { name: 'Área', icon: '⬜', active: true },
+              { name: 'Ângulo', icon: '📐', active: true },
+              { name: 'Rumo/Azimute', icon: '🧭', active: true },
+              { name: 'Perímetro', icon: '📏', active: true },
+              { name: 'Círculo', icon: '⭕', active: false }
+            ].map((tool, index) => 
+              React.createElement('button', { key: index, style: {
+                padding: '12px',
+                background: tool.active ? '#4caf50' : '#f5f5f5',
+                color: tool.active ? 'white' : '#666',
+                border: 'none',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontSize: '14px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '8px'
+              } }, [
+                React.createElement('span', { key: 'icon' }, tool.icon),
+                tool.name
+              ])
+            ))
+          ]);
+        }
+
+        function TemplatesDemo({ project }) {
+          return React.createElement('div', { style: { padding: '40px' } }, [
+            React.createElement('h2', { style: { margin: '0 0 20px 0', fontSize: '24px', color: '#333' } }, '📋 Sistema de Templates Dinâmicos'),
+            
+            React.createElement('div', { style: { marginBottom: '30px' } }, [
+              React.createElement('h3', { style: { margin: '0 0 16px 0', fontSize: '18px' } }, `Templates Disponíveis - ${project.legalDocuments.length} gerados`),
+              
+              React.createElement('div', { 
+                style: { 
+                  display: 'grid', 
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', 
+                  gap: '16px'
+                }
+              }, [
+                { name: 'Memorial Descritivo', type: 'INCRA 3ª Edição', status: 'generated' },
+                { name: 'Memorial Tabular', type: 'Prefeitura', status: 'generated' },
+                { name: 'Planta Topográfica', type: 'ABNT A1', status: 'generated' },
+                { name: 'Anuência Norte', type: 'Confrontante', status: 'generated' },
+                { name: 'Anuência Sul', type: 'Confrontante', status: 'generated' },
+                { name: 'ART/CREA', type: 'Responsável Técnico', status: 'generated' }
+              ].map((template, index) => 
+                React.createElement('div', { key: index, style: {
+                  background: 'white',
+                  padding: '16px',
+                  borderRadius: '8px',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                  borderLeft: '4px solid #4caf50'
+                }}, [
+                  React.createElement('h4', { style: { margin: '0 0 8px 0', fontSize: '16px' } }, template.name),
+                  React.createElement('p', { style: { margin: '0 0 8px 0', color: '#666', fontSize: '14px' } }, template.type),
+                  React.createElement('div', { style: { 
+                    display: 'flex', 
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                  }}, [
+                    React.createElement('span', { style: {
+                      padding: '4px 8px',
+                      background: '#e8f5e8',
+                      color: '#2e7d32',
+                      borderRadius: '4px',
+                      fontSize: '11px'
+                    } }, `✅ ${template.status === 'generated' ? 'Gerado' : 'Pendente'}`),
+                    React.createElement('button', { style: {
+                      padding: '4px 8px',
+                      background: '#1976d2',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '4px',
+                      cursor: 'pointer',
+                      fontSize: '11px'
+                    } }, '📄 Visualizar')
+                  ])
+                ])
+              ))
+            ]),
+
+            React.createElement('div', { 
+              style: { 
+                padding: '20px',
+                background: '#e3f2fd',
+                borderRadius: '12px',
+                border: '1px solid #1976d2'
+              }
+            }, [
+              React.createElement('h3', { style: { margin: '0 0 12px 0', color: '#1976d2' } }, '🚀 Recursos Avançados:'),
+              React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr)', gap: '12px' } }, [
+                '✅ Geração automática com dados do projeto',
+                '✅ 42 templates profissionais disponíveis',
+                '✅ Conformidade com normas ABNT/INCRA',
+                '✅ Preview em tempo real',
+                '✅ Exportação múltiplos formatos',
+                '✅ Assinaturas digitais'
+              ].map(item => React.createElement('div', { key: item }, item)))
+            ])
+          ]);
+        }
+
+        function ValidationDemo({ project }) {
+          return React.createElement('div', { style: { padding: '40px' } }, [
+            React.createElement('h2', { style: { margin: '0 0 20px 0', fontSize: '24px', color: '#333' } }, '🔍 Sistema de Validação Automática'),
+            
+            React.createElement('div', { 
+              style: {
+                background: 'white',
+                padding: '24px',
+                borderRadius: '12px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                marginBottom: '20px'
+              }
+            }, [
+              React.createElement('div', { 
+                style: { 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '16px',
+                  marginBottom: '20px'
+                }
+              }, [
+                React.createElement('div', {
+                  style: {
+                    width: '60px',
+                    height: '60px',
+                    background: '#4caf50',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '24px',
+                    color: 'white'
+                  }
+                }, '✅'),
+                React.createElement('div', null, [
+                  React.createElement('h3', { style: { margin: '0 0 4px 0', fontSize: '20px', color: '#2e7d32' } }, 'Projeto Validado com Sucesso'),
+                  React.createElement('p', { style: { margin: 0, color: '#666' } }, `${project.name} - Todas as verificações aprovadas`)
+                ])
+              ]),
+
+              React.createElement('div', { 
+                style: { 
+                  display: 'grid', 
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+                  gap: '16px'
+                }
+              }, [
+                { category: 'Coordenadas', status: 'passed', issues: 0 },
+                { category: 'Geometria', status: 'passed', issues: 0 },
+                { category: 'Padrões ABNT', status: 'passed', issues: 0 },
+                { category: 'Completude', status: 'passed', issues: 0 },
+                { category: 'Consistência', status: 'passed', issues: 0 },
+                { category: 'Legal', status: 'passed', issues: 0 }
+              ].map((result, index) => 
+                React.createElement('div', { key: index, style: {
+                  padding: '12px',
+                  background: '#f8f9fa',
+                  borderRadius: '6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px'
+                }}, [
+                  React.createElement('div', {
+                    style: {
+                      width: '24px',
+                      height: '24px',
+                      background: '#4caf50',
+                      borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '12px',
+                      color: 'white'
+                    }
+                  }, '✓'),
+                  React.createElement('div', null, [
+                    React.createElement('div', { style: { fontSize: '14px', fontWeight: '500' } }, result.category),
+                    React.createElement('div', { style: { fontSize: '12px', color: '#666' } }, `${result.issues} problemas`)
+                  ])
+                ])
+              ))
+            ]),
+
+            React.createElement('div', { 
+              style: { 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', 
+                gap: '16px'
+              }
+            }, [
+              { title: 'Regras de Validação', value: '20+', icon: '📋' },
+              { title: 'Auto-Correções', value: '8', icon: '🛠️' },
+              { title: 'Precisão', value: '99.8%', icon: '🎯' },
+              { title: 'Tempo de Validação', value: '< 2s', icon: '⏱️' }
+            ].map((stat, index) => 
+              React.createElement('div', { key: index, style: {
+                background: 'white',
+                padding: '16px',
+                borderRadius: '8px',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                textAlign: 'center'
+              }}, [
+                React.createElement('div', { style: { fontSize: '24px', marginBottom: '8px' } }, stat.icon),
+                React.createElement('h4', { style: { margin: '0 0 4px 0', fontSize: '18px', color: '#333' } }, stat.value),
+                React.createElement('p', { style: { margin: 0, color: '#666', fontSize: '12px' } }, stat.title)
+              ])
+            ))
+          ]);
+        }
+
+        function CollaborationDemo({ project }) {
+          return React.createElement('div', { style: { padding: '40px' } }, [
+            React.createElement('h2', { style: { margin: '0 0 20px 0', fontSize: '24px', color: '#333' } }, '🤝 Centro de Colaboração em Tempo Real'),
+            
+            React.createElement('div', { 
+              style: { 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
+                gap: '20px'
+              }
+            }, [
+              React.createElement('div', {
+                style: {
+                  background: 'white',
+                  padding: '24px',
+                  borderRadius: '12px',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                }
+              }, [
+                React.createElement('h3', { style: { margin: '0 0 16px 0', fontSize: '18px' } }, '👥 Usuários Ativos'),
+                React.createElement('div', { style: { display: 'grid', gap: '12px' } }, [
+                  { name: 'Carlos Silva', role: 'Engenheiro', status: 'online', avatar: 'CS' },
+                  { name: 'Maria Santos', role: 'Topógrafa', status: 'online', avatar: 'MS' },
+                  { name: 'João Oliveira', role: 'Técnico', status: 'away', avatar: 'JO' }
+                ].map((user, index) => 
+                  React.createElement('div', { key: index, style: {
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '12px',
+                    padding: '8px',
+                    background: '#f8f9fa',
+                    borderRadius: '6px'
+                  }}, [
+                    React.createElement('div', {
+                      style: {
+                        width: '32px',
+                        height: '32px',
+                        background: user.status === 'online' ? '#4caf50' : '#ff9800',
+                        borderRadius: '50%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'white',
+                        fontSize: '12px',
+                        fontWeight: 'bold'
+                      }
+                    }, user.avatar),
+                    React.createElement('div', null, [
+                      React.createElement('div', { style: { fontSize: '14px', fontWeight: '500' } }, user.name),
+                      React.createElement('div', { style: { fontSize: '12px', color: '#666' } }, user.role)
+                    ])
+                  ])
+                ))
+              ]),
+
+              React.createElement('div', {
+                style: {
+                  background: 'white',
+                  padding: '24px',
+                  borderRadius: '12px',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                }
+              }, [
+                React.createElement('h3', { style: { margin: '0 0 16px 0', fontSize: '18px' } }, '📄 Compartilhamento'),
+                React.createElement('div', { style: { marginBottom: '16px' } }, [
+                  React.createElement('div', {
+                    style: {
+                      padding: '12px',
+                      background: '#e8f5e8',
+                      borderRadius: '6px',
+                      border: '1px solid #4caf50'
+                    }
+                  }, [
+                    React.createElement('div', { style: { fontSize: '12px', color: '#2e7d32', marginBottom: '4px' } }, '✅ Link de compartilhamento gerado'),
+                    React.createElement('div', { style: { fontSize: '10px', color: '#666', fontFamily: 'monospace' } }, `https://webtopo.app/shared/${project.id}?token=abc123`)
+                  ])
+                ]),
+                
+                React.createElement('div', { style: { display: 'grid', gap: '8px' } }, [
+                  { label: 'Acesso Público', value: 'Desabilitado' },
+                  { label: 'Permissão Edição', value: 'Habilitado' },
+                  { label: 'Comentários', value: 'Habilitado' },
+                  { label: 'Expira em', value: '30 dias' }
+                ].map((setting, index) => 
+                  React.createElement('div', { key: index, style: {
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    fontSize: '12px'
+                  }}, [
+                    React.createElement('span', null, `${setting.label}:`),
+                    React.createElement('span', { style: { fontWeight: '500' } }, setting.value)
+                  ])
+                ))
+              ]),
+
+              React.createElement('div', {
+                style: {
+                  background: 'white',
+                  padding: '24px',
+                  borderRadius: '12px',
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                }
+              }, [
+                React.createElement('h3', { style: { margin: '0 0 16px 0', fontSize: '18px' } }, '📊 Atividade Recente'),
+                React.createElement('div', { style: { display: 'grid', gap: '8px' } }, [
+                  { user: 'Maria Santos', action: 'comentou no vértice VT-P01', time: '5 min' },
+                  { user: 'João Oliveira', action: 'modificou coordenadas GPS-01', time: '15 min' },
+                  { user: 'Carlos Silva', action: 'gerou memorial descritivo', time: '1 h' },
+                  { user: 'Maria Santos', action: 'entrou no projeto', time: '2 h' }
+                ].map((activity, index) => 
+                  React.createElement('div', { key: index, style: {
+                    padding: '8px',
+                    background: '#f8f9fa',
+                    borderRadius: '4px',
+                    fontSize: '12px'
+                  }}, [
+                    React.createElement('strong', null, activity.user),
+                    ` ${activity.action}`,
+                    React.createElement('span', { 
+                      style: { float: 'right', color: '#666' } 
+                    }, activity.time)
+                  ])
+                ))
+              ])
+            ])
+          ]);
+        }
+
+        function ExportDemo({ project }) {
+          return React.createElement('div', { style: { padding: '40px' } }, [
+            React.createElement('h2', { style: { margin: '0 0 20px 0', fontSize: '24px', color: '#333' } }, '💾 Sistema de Exportação Multi-formato'),
+            
+            React.createElement('div', { 
+              style: { 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+                gap: '16px',
+                marginBottom: '30px'
+              }
+            }, [
+              { format: 'JSON', description: 'Formato nativo WebTOPO', icon: '📄' },
+              { format: 'CSV', description: 'Planilha compatível', icon: '📊' },
+              { format: 'Excel', description: 'Relatório completo', icon: '📈' },
+              { format: 'DXF', description: 'AutoCAD compatível', icon: '📐' },
+              { format: 'GeoJSON', description: 'GIS/QGIS', icon: '🗺️' },
+              { format: 'KML', description: 'Google Earth', icon: '🌍' },
+              { format: 'PDF', description: 'Relatório técnico', icon: '📑' },
+              { format: 'Memorial', description: 'Memorial descritivo', icon: '📋' }
+            ].map((exportItem, index) => 
+              React.createElement('button', { key: index, style: {
+                padding: '20px',
+                background: 'white',
+                border: '2px solid #ddd',
+                borderRadius: '12px',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease',
+                textAlign: 'center'
+              }}, [
+                React.createElement('div', { style: { fontSize: '32px', marginBottom: '8px' } }, exportItem.icon),
+                React.createElement('h4', { style: { margin: '0 0 8px 0', fontSize: '16px' } }, exportItem.format),
+                React.createElement('p', { style: { margin: 0, color: '#666', fontSize: '12px' } }, exportItem.description)
+              ])
+            )),
+
+            React.createElement('div', { 
+              style: { 
+                padding: '20px',
+                background: '#e3f2fd',
+                borderRadius: '12px',
+                border: '1px solid #1976d2'
+              }
+            }, [
+              React.createElement('h3', { style: { margin: '0 0 12px 0', color: '#1976d2' } }, '📈 Estatísticas de Exportação:'),
+              React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr)', gap: '12px' } }, [
+                '✅ 8 formatos disponíveis',
+                '✅ Validação automática',
+                '✅ Compressão ZIP',
+                '✅ Metadados completos',
+                '✅ Preview em tempo real',
+                '✅ Download direto'
+              ].map(item => React.createElement('div', { key: item }, item)))
+            ])
+          ]);
+        }
+
+        function CompleteDemoSummary({ projects }) {
+          return React.createElement('div', { style: { padding: '40px', textAlign: 'center' } }, [
+            React.createElement('div', { style: { fontSize: '64px', marginBottom: '20px' } }, '🎉'),
+            
+            React.createElement('h2', { style: { margin: '0 0 20px 0', fontSize: '32px', color: '#4caf50' } }, 'Demonstracao Completa!'),
+            
+            React.createElement('p', { 
+              style: { 
+                margin: '0 0 30px 0', 
+                fontSize: '18px', 
+                color: '#666',
+                maxWidth: '600px',
+                margin: '0 auto 30px auto'
+              }
+            }, 'O WebTOPO demonstrou com sucesso todas as funcionalidades equivalentes e superiores ao Metrica TOPO, com tecnologia moderna, interface intuitiva e recursos avancados de colaboracao.'),
+
+            React.createElement('div', { 
+              style: { 
+                display: 'grid', 
+                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+                gap: '20px',
+                marginBottom: '30px'
+              }
+            }, [
+              { title: 'Projetos Processados', value: projects.length, icon: '📁' },
+              { title: 'Símbolos ABNT', value: '25+', icon: '📐' },
+              { title: 'Templates', value: '42', icon: '📋' },
+              { title: 'Formatos', value: '8', icon: '💾' },
+              { title: 'Validações', value: '20+', icon: '✅' },
+              { title: 'Ferramentas', value: '7', icon: '🛠️' }
+            ].map((stat, index) => 
+              React.createElement('div', { key: index, style: {
+                background: 'white',
+                padding: '20px',
+                borderRadius: '12px',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+              }}, [
+                React.createElement('div', { style: { fontSize: '32px', marginBottom: '8px' } }, stat.icon),
+                React.createElement('h3', { style: { margin: '0 0 4px 0', fontSize: '24px', color: '#4caf50' } }, stat.value),
+                React.createElement('p', { style: { margin: 0, color: '#666', fontSize: '14px' } }, stat.title)
+              ])
+            )),
+
+            React.createElement('div', { 
+              style: { 
+                padding: '24px',
+                background: 'linear-gradient(135deg, #4caf50, #8bc34a)',
+                color: 'white',
+                borderRadius: '12px',
+                fontSize: '18px',
+                fontWeight: 'bold'
+              }
+            }, '🚀 WebTOPO 4.0 - A topografia brasileira na era digital!')
+          ]);
+        }
+
+        // App principal
+        const App = () => React.createElement(WebTOPOCompleteDemo);
+
+        // Renderiza
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(App));
+    </script>
+</body>
+</html>

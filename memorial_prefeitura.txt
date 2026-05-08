@@ -1,0 +1,33 @@
+MEMORIAL DESCRITIVO - PREFEITURA
+==================================================
+
+1. IDENTIFICAÇÃO
+--------------------
+Endereço: Rua Teste, 123 - Bairro Teste
+Lote: LT-001
+Quadra: QD-001
+Loteamento: Loteamento Teste
+
+2. DESCRIÇÃO
+--------------------
+O imóvel apresenta forma poligonal irregular com 4 vértices,
+área total de 1572260.09 m² e perímetro de 23816.39 m.
+
+3. ALINHAMENTOS
+--------------------
+1. Do vértice 0000000000000LC1 ao vértice 0000000000000LC2:
+   Distância: 4872.62 m
+   Azimute: 90° 16' 32.68" (89° 43' 27.32" SE)
+
+2. Do vértice 0000000000000LC2 ao vértice 0000000000000LC3:
+   Distância: 7505.64 m
+   Azimute: 267° 51' 44.00" (87° 51' 44.00" SW)
+
+3. Do vértice 0000000000000LC3 ao vértice 0000000000000LC4:
+   Distância: 4404.28 m
+   Azimute: 271° 19' 43.46" (88° 40' 16.54" NW)
+
+4. Do vértice 0000000000000LC4 ao vértice 0000000000000LC1:
+   Distância: 7033.84 m
+   Azimute: 88° 21' 36.15" (88° 21' 36.15" NE)
+

@@ -1,0 +1,49 @@
+MEMORIAL DESCRITIVO - INCRA
+========================================
+
+1. IDENTIFICAÇÃO DO IMÓVEL
+------------------------------
+Código do Imóvel: WEBTOPO-001
+Município: CIDADE TESTE - SP
+Comarca: COMARCA TESTE
+Cartório: CARTÓRIO TESTE
+Matrícula: 12345
+
+2. DESCRIÇÃO GEOMÉTRICA
+------------------------------
+Área Total: 1572260.09 m² (157.2260 ha)
+Perímetro: 23816.39 m
+Número de Vértices: 4
+
+3. ALINHAMENTOS
+------------------------------
+1. Partindo do vértice 0000000000000LC1, segue com:
+   - Azimute: 90° 16' 32.68"
+   - Rumo: 89° 43' 27.32" SE
+   - Distância: 4872.62 m
+   - Até o vértice 0000000000000LC2
+
+2. Partindo do vértice 0000000000000LC2, segue com:
+   - Azimute: 267° 51' 44.00"
+   - Rumo: 87° 51' 44.00" SW
+   - Distância: 7505.64 m
+   - Até o vértice 0000000000000LC3
+
+3. Partindo do vértice 0000000000000LC3, segue com:
+   - Azimute: 271° 19' 43.46"
+   - Rumo: 88° 40' 16.54" NW
+   - Distância: 4404.28 m
+   - Até o vértice 0000000000000LC4
+
+4. Partindo do vértice 0000000000000LC4, segue com:
+   - Azimute: 88° 21' 36.15"
+   - Rumo: 88° 21' 36.15" NE
+   - Distância: 7033.84 m
+   - Até o vértice 0000000000000LC1
+
+4. CONFRONTAÇÕES
+------------------------------
+Norte: [a ser preenchido]
+Sul: [a ser preenchido]
+Leste: [a ser preenchido]
+Oeste: [a ser preenchido]
