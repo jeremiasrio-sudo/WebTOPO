@@ -31,6 +31,8 @@ const DataExporter = require('./modules/DataExporter');
 const ReportGenerator = require('./modules/ReportGenerator');
 const SymbolLibrary = require('./modules/SymbolLibrary');
 const DocumentGenerator = require('./modules/DocumentGenerator');
+const AltimetryProcessor = require('./modules/AltimetryProcessor');
+const GeodesyProcessor = require('./modules/GeodesyProcessor');
 
 class MetricaTopoSystem {
     constructor() {
@@ -102,6 +104,15 @@ class MetricaTopoSystem {
         this.app.post('/api/documents/anuencia', (req, res) => this.generateAnuencia(req, res));
         this.app.post('/api/documents/relatorio', (req, res) => this.generateRelatorio(req, res));
         
+        // Altimetry endpoints
+        this.app.post('/api/altimetry/tin', (req, res) => this.generateTIN(req, res));
+        this.app.post('/api/altimetry/contours', (req, res) => this.generateContours(req, res));
+        this.app.post('/api/altimetry/volume', (req, res) => this.calculateVolume(req, res));
+
+        // Geodesy endpoints
+        this.app.post('/api/geodesy/transform', (req, res) => this.transformCoords(req, res));
+        this.app.post('/api/geodesy/convergence', (req, res) => this.calculateConvergence(req, res));
+
         // Export endpoint
         this.app.get('/api/export/:id/:format', (req, res) => this.exportProject(req, res));
         
@@ -689,6 +700,66 @@ class MetricaTopoSystem {
             const result = await documentGenerator.generateRelatorio(projectId, templateId, data);
             
             res.json(result);
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    }
+
+    // --- Altimetry Handlers ---
+    generateTIN(req, res) {
+        try {
+            const { points } = req.body;
+            const processor = new AltimetryProcessor();
+            const tin = processor.generateTIN(points);
+            res.json({ success: true, triangles: tin });
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    }
+
+    generateContours(req, res) {
+        try {
+            const { points, interval } = req.body;
+            const processor = new AltimetryProcessor();
+            processor.generateTIN(points);
+            const contours = processor.generateContours(interval || 1);
+            res.json({ success: true, contours });
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    }
+
+    calculateVolume(req, res) {
+        try {
+            const { points, referenceZ } = req.body;
+            const processor = new AltimetryProcessor();
+            processor.generateTIN(points);
+            const volume = processor.calculateVolume(referenceZ || 0);
+            res.json({ success: true, volume });
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    }
+
+    // --- Geodesy Handlers ---
+    transformCoords(req, res) {
+        try {
+            const { lat, lon, h } = req.body;
+            const processor = new GeodesyProcessor();
+            const result = processor.sad69ToSirgas(lat, lon, h);
+            res.json({ success: true, result });
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    }
+
+    calculateConvergence(req, res) {
+        try {
+            const { lat, lon } = req.body;
+            const processor = new GeodesyProcessor();
+            const gamma = processor.calculateMeridianConvergence(lat, lon);
+            const k = processor.calculateScaleFactor(500000); // Placeholder X
+            res.json({ success: true, convergence: gamma, scaleFactor: k });
         } catch (error) {
             res.status(500).json({ error: error.message });
         }

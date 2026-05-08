@@ -7,6 +7,9 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
     <link href="style.css" rel="stylesheet">
+    <!-- Leaflet GIS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
     <!-- Navigation -->
@@ -428,6 +431,27 @@
                 <div class="col-md-4">
                     <div class="card">
                         <div class="card-header">
+                            <h5>Ferramentas CAD</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Snaps</label>
+                                <div class="btn-group w-100" role="group">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm snap-btn" data-snap="endpoint">End</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm snap-btn" data-snap="midpoint">Mid</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm snap-btn" data-snap="none">None</button>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Medição</label>
+                                <button class="btn btn-outline-primary btn-sm w-100" onclick="app.cadData.activeTool = 'distance'">
+                                    <i class="bi bi-rulers"></i> Medir Distância
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mt-3">
+                        <div class="card-header">
                             <h5>Propriedades do Desenho</h5>
                         </div>
                         <div class="card-body">
@@ -466,11 +490,7 @@
                             <h5>Mapa Interativo</h5>
                         </div>
                         <div class="card-body">
-                            <div id="gis-map" style="height: 600px; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
-                                <div class="text-center">
-                                    <i class="bi bi-map fs-1 text-muted"></i>
-                                    <p class="text-muted">Mapa será carregado aqui</p>
-                                </div>
+                            <div id="gis-map" style="height: 600px; background: #f0f0f0;">
                             </div>
                         </div>
                     </div>
@@ -576,6 +596,27 @@
                             <h6>Poligonal</h6>
                             <p class="small text-muted">Cálculos de poligonais fechadas e abertas com ajustamento.</p>
                             <button type="button" class="btn btn-success btn-sm w-100 mb-3" onclick="app.openPolygonalCalc()">Abrir Calculadora</button>
+
+                            <hr>
+
+                            <h6>Geoprocessamento</h6>
+                            <p class="small text-muted">Conversão SAD69 para SIRGAS2000</p>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <input type="number" class="form-control form-control-sm" id="trans-lat" placeholder="Lat SAD69">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" class="form-control form-control-sm" id="trans-lon" placeholder="Lon SAD69">
+                                </div>
+                            </div>
+                            <button class="btn btn-outline-success btn-sm w-100 mb-2" onclick="app.transformCoordinate()">Converter DATUM</button>
+                            <div id="trans-result"></div>
+
+                            <hr>
+
+                            <h6>Altimetria e Volumes</h6>
+                            <p class="small text-muted">Cálculo de volume e MDT</p>
+                            <button class="btn btn-outline-primary btn-sm w-100 mb-2" onclick="app.calculateProjectVolume()">Calcular Volume</button>
 
                             <hr>
 
