@@ -200,6 +200,24 @@ class SymbolLibrary {
             touch: 'Elementos Naturais'
         });
 
+        this.addSymbol('abnt_arbusto', {
+            name: 'Arbusto',
+            category: 'vegetacao',
+            description: 'Arbusto ou vegetação rasteira',
+            svg: this.createArbusto(),
+            scale: 1.0,
+            touch: 'Elementos Naturais'
+        });
+
+        this.addSymbol('abnt_nascente', {
+            name: 'Nascente',
+            category: 'hidrografia',
+            description: 'Nascente de água',
+            svg: this.createNascente(),
+            scale: 1.2,
+            touch: 'Elementos Naturais'
+        });
+
         // Pontos Especiais
         this.addSymbol('abnt_ponto_cotado', {
             name: 'Ponto Cotado',
@@ -247,6 +265,25 @@ class SymbolLibrary {
             scale: 2.0,
             touch: 'Orientação'
         });
+
+        // Limites
+        this.addSymbol('limite_cerca', {
+            name: 'Cerca',
+            category: 'limites',
+            description: 'Representação de cerca',
+            svg: this.createLimiteCerca(),
+            scale: 1.0,
+            touch: 'Limites'
+        });
+
+        this.addSymbol('limite_muro', {
+            name: 'Muro',
+            category: 'limites',
+            description: 'Representação de muro',
+            svg: this.createLimiteMuro(),
+            scale: 1.0,
+            touch: 'Limites'
+        });
     }
 
     categorizeSymbols() {
@@ -280,13 +317,17 @@ class SymbolLibrary {
         this.categories.set('elementos_naturais', {
             name: 'Elementos Naturais',
             description: 'Vegetação e elementos naturais',
-            symbols: Array.from(this.symbols.values()).filter(s => s.category === 'vegetacao')
+            symbols: Array.from(this.symbols.values()).filter(s =>
+                ['vegetacao', 'hidrografia'].includes(s.category)
+            )
         });
 
         this.categories.set('divisas', {
             name: 'Divisas e Limites',
             description: 'Símbolos de divisas e limites',
-            symbols: Array.from(this.symbols.values()).filter(s => s.category === 'divisas')
+            symbols: Array.from(this.symbols.values()).filter(s =>
+                ['divisas', 'limites'].includes(s.category)
+            )
         });
 
         this.categories.set('incra', {
@@ -481,6 +522,21 @@ class SymbolLibrary {
         </svg>`;
     }
 
+    createArbusto() {
+        return `<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 5 15 Q 10 5 15 15" fill="none" stroke="black" stroke-width="2"/>
+            <path d="M 3 17 Q 10 10 17 17" fill="none" stroke="black" stroke-width="2"/>
+        </svg>`;
+    }
+
+    createNascente() {
+        return `<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="10" cy="10" r="4" fill="blue" fill-opacity="0.5"/>
+            <path d="M 10 10 Q 15 5 18 10 Q 15 15 10 10" fill="none" stroke="blue" stroke-width="1"/>
+            <path d="M 10 10 Q 5 5 2 10 Q 5 15 10 10" fill="none" stroke="blue" stroke-width="1"/>
+        </svg>`;
+    }
+
     createPontoCotado() {
         return `<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
             <circle cx="10" cy="10" r="2" fill="black"/>
@@ -513,6 +569,24 @@ class SymbolLibrary {
         return `<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
             <polygon points="10,2 14,10 10,18 6,10" fill="black"/>
             <text x="10" y="12" text-anchor="middle" font-size="6" fill="white" font-weight="bold">N</text>
+        </svg>`;
+    }
+
+    createLimiteCerca() {
+        return `<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            <line x1="0" y1="10" x2="20" y2="10" stroke="black" stroke-width="1"/>
+            <line x1="5" y1="8" x2="5" y2="12" stroke="black" stroke-width="1"/>
+            <line x1="15" y1="8" x2="15" y2="12" stroke="black" stroke-width="1"/>
+            <path d="M 5 10 L 10 7 L 15 10" fill="none" stroke="black" stroke-width="0.5"/>
+        </svg>`;
+    }
+
+    createLimiteMuro() {
+        return `<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="8" width="20" height="4" fill="#808080" stroke="black" stroke-width="1"/>
+            <line x1="5" y1="8" x2="5" y2="12" stroke="black" stroke-width="0.5"/>
+            <line x1="10" y1="8" x2="10" y2="12" stroke="black" stroke-width="0.5"/>
+            <line x1="15" y1="8" x2="15" y2="12" stroke="black" stroke-width="0.5"/>
         </svg>`;
     }
 

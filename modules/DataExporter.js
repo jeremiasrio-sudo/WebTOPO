@@ -9,6 +9,7 @@ const XLSX = require('xlsx');
 const ExcelJS = require('exceljs');
 const { PDFDocument, rgb } = require('pdf-lib');
 const { XMLBuilder } = require('xml2js');
+const AltimetryProcessor = require('./AltimetryProcessor');
 
 class DataExporter {
     constructor() {
@@ -307,16 +308,44 @@ class DataExporter {
 
     async exportToDXF(data, outputPath) {
         let dxfContent = '0\nSECTION\n2\nHEADER\n9\n$ACADVERmetadata\n1\nAC1015\n9\n$HANDSEED\n5\nFFFF\n0\nENDSEC\n';
-        dxfContent += '0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n1\n0\nLAYER\n2\nPOINTS\n70\n0\n62\n1\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC\n';
+        dxfContent += '0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n1\n0\nLAYER\n2\nPOINTS\n70\n0\n62\n1\n6\nCONTINUOUS\n0\nLAYER\n2\nCURVAS\n70\n0\n62\n3\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC\n';
         dxfContent += '0\nSECTION\n2\nENTITIES\n';
 
         // Exportar pontos como entidades POINT no DXF
         if (data.points && data.points.length > 0) {
             data.points.forEach(point => {
-                if (point.north && point.east) {
-                    dxfContent += '0\nPOINT\n8\nPOINTS\n10\n' + point.east.toFixed(3) + '\n20\n' + point.north.toFixed(3) + '\n30\n' + (point.elevation || 0).toFixed(3) + '\n';
+                const x = point.east || point.x;
+                const y = point.north || point.y;
+                const z = point.elevation || point.z || 0;
+
+                if (y !== undefined && x !== undefined) {
+                    // Entidade POINT
+                    dxfContent += '0\nPOINT\n8\nPOINTS\n10\n' + x.toFixed(3) + '\n20\n' + y.toFixed(3) + '\n30\n' + z.toFixed(3) + '\n';
+
+                    // Entidade TEXT (Nome do ponto)
+                    dxfContent += '0\nTEXT\n8\nPOINT_LABELS\n10\n' + (x + 0.2).toFixed(3) + '\n20\n' + (y + 0.2).toFixed(3) + '\n30\n' + z.toFixed(3) + '\n40\n0.5\n1\n' + (point.name || 'P') + '\n';
                 }
             });
+
+            // Geração automática de curvas de nível se houver pontos o suficiente
+            if (data.points.length >= 3) {
+                try {
+                    const altProcessor = new AltimetryProcessor();
+                    const pts = data.points.map(p => ({ x: p.east || p.x, y: p.north || p.y, z: p.elevation || p.z || 0 }));
+                    altProcessor.generateTIN(pts);
+                    const contours = altProcessor.generateContours(1.0); // Intervalo de 1m padrão
+
+                    contours.forEach(level => {
+                        level.segments.forEach(seg => {
+                            dxfContent += '0\nLINE\n8\nCURVAS\n';
+                            dxfContent += '10\n' + seg[0].x.toFixed(3) + '\n20\n' + seg[0].y.toFixed(3) + '\n30\n' + level.elevation.toFixed(3) + '\n';
+                            dxfContent += '11\n' + seg[1].x.toFixed(3) + '\n21\n' + seg[1].y.toFixed(3) + '\n31\n' + level.elevation.toFixed(3) + '\n';
+                        });
+                    });
+                } catch (e) {
+                    console.error('Erro ao gerar curvas para DXF:', e.message);
+                }
+            }
         }
 
         dxfContent += '0\nENDSEC\n0\nEOF';
