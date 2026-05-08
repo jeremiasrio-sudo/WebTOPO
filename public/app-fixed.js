@@ -18,7 +18,7 @@ class MetricaTopoApp {
         console.log('Iniciando aplicação...');
         this.setupEventListeners();
         this.checkSystemStatus();
-        this.loadDashboard();
+        this.showPage('dashboard');
     }
 
     setupEventListeners() {
@@ -144,6 +144,9 @@ class MetricaTopoApp {
                 break;
             case 'reports':
                 this.loadReportsPage();
+                break;
+            case 'tools':
+                this.loadToolsPage();
                 break;
         }
     }
@@ -469,6 +472,85 @@ class MetricaTopoApp {
 
     loadReportsPage() {
         console.log('Carregando página de relatórios...');
+    }
+
+    async loadToolsPage() {
+        console.log('Carregando página de ferramentas...');
+        await this.loadSymbolCategories();
+        await this.loadTemplates();
+
+        // Add event listener for template type change
+        const typeSelect = document.getElementById('document-type-select');
+        if (typeSelect && !typeSelect.dataset.listener) {
+            typeSelect.addEventListener('change', () => this.loadTemplates());
+            typeSelect.dataset.listener = "true";
+        }
+    }
+
+    async loadSymbolCategories() {
+        try {
+            const response = await fetch(`${this.apiBase}/symbols/categories`);
+            const data = await response.json();
+
+            const list = document.getElementById('symbol-categories-list');
+            if (!list) return;
+            list.innerHTML = '';
+
+            if (data.success && data.categories) {
+                data.categories.forEach(cat => {
+                    const item = document.createElement('a');
+                    item.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
+                    item.href = '#';
+                    item.innerHTML = `
+                        <span><i class="bi bi-tag"></i> ${cat.name}</span>
+                        <span class="badge bg-secondary rounded-pill">${cat.symbols.length}</span>
+                    `;
+                    item.onclick = (e) => {
+                        e.preventDefault();
+                        this.showToast(`Carregando ${cat.symbols.length} símbolos da categoria ${cat.name}...`);
+                    };
+                    list.appendChild(item);
+                });
+            }
+        } catch (error) {
+            console.error('Erro ao carregar categorias de símbolos:', error);
+        }
+    }
+
+    async loadTemplates() {
+        const typeSelect = document.getElementById('document-type-select');
+        if (!typeSelect) return;
+        const type = typeSelect.value;
+
+        try {
+            const response = await fetch(`${this.apiBase}/templates/${type}`);
+            const data = await response.json();
+
+            const list = document.getElementById('template-list');
+            if (!list) return;
+            list.innerHTML = '';
+
+            if (data.success && data.templates) {
+                data.templates.forEach(tpl => {
+                    const item = document.createElement('a');
+                    item.className = 'list-group-item list-group-item-action';
+                    item.href = '#';
+                    item.innerHTML = `
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">${tpl.name}</h6>
+                        </div>
+                        <small class="text-muted">${tpl.description}</small>
+                    `;
+                    item.onclick = (e) => {
+                        e.preventDefault();
+                        this.showToast('Template selecionado: ' + tpl.name);
+                    };
+                    list.appendChild(item);
+                });
+            }
+        } catch (error) {
+            console.error('Erro ao carregar templates:', error);
+        }
     }
 
     handleFileSelection(file) {

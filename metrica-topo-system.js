@@ -107,6 +107,9 @@ class MetricaTopoSystem {
         
         // Report endpoint
         this.app.get('/api/reports/:id', (req, res) => this.generateReport(req, res));
+
+        // Advanced Calculation endpoint
+        this.app.post('/api/calculate/polygonal', (req, res) => this.calculatePolygonal(req, res));
         
         // Serve static files
         this.app.use(express.static('public'));
@@ -255,6 +258,19 @@ class MetricaTopoSystem {
                     exports: ['json', 'csv', 'xlsx', 'dxf', 'pdf']
                 }
             });
+        } catch (error) {
+            res.status(500).json({ error: error.message });
+        }
+    }
+
+    async calculatePolygonal(req, res) {
+        try {
+            const config = req.body;
+            const PolygonalCalculator = require('./modules/PolygonalCalculator');
+            const calculator = new PolygonalCalculator();
+            const result = calculator.calcular(config);
+
+            res.json(result);
         } catch (error) {
             res.status(500).json({ error: error.message });
         }

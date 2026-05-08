@@ -51,6 +51,11 @@
                             <i class="bi bi-file-earmark-text"></i> Relatórios
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="tools">
+                            <i class="bi bi-tools"></i> Ferramentas
+                        </a>
+                    </li>
                 </ul>
                 <div class="d-flex">
                     <span class="navbar-text me-3">
@@ -68,7 +73,7 @@
     <!-- Main Content -->
     <div class="container-fluid mt-3">
         <!-- Dashboard Page -->
-        <div id="dashboard-page" class="page-content">
+        <div id="dashboard-page" class="page page-content">
             <div class="row">
                 <div class="col-12">
                     <h2><i class="bi bi-speedometer2"></i> Dashboard</h2>
@@ -260,7 +265,7 @@
         </div>
 
         <!-- Projects Page -->
-        <div id="projects-page" class="page-content" style="display: none;">
+        <div id="projects-page" class="page page-content" style="display: none;">
             <div class="row">
                 <div class="col-12">
                     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -308,7 +313,7 @@
         </div>
 
         <!-- Upload Page -->
-        <div id="upload-page" class="page-content" style="display: none;">
+        <div id="upload-page" class="page page-content" style="display: none;">
             <div class="row">
                 <div class="col-12">
                     <h2><i class="bi bi-cloud-upload"></i> Upload de Arquivos</h2>
@@ -401,7 +406,7 @@
         </div>
 
         <!-- CAD Page -->
-        <div id="cad-page" class="page-content" style="display: none;">
+        <div id="cad-page" class="page page-content" style="display: none;">
             <div class="row">
                 <div class="col-12">
                     <h2><i class="bi bi-bounding-box"></i> Visualização CAD</h2>
@@ -446,7 +451,7 @@
         </div>
 
         <!-- GIS Page -->
-        <div id="gis-page" class="page-content" style="display: none;">
+        <div id="gis-page" class="page page-content" style="display: none;">
             <div class="row">
                 <div class="col-12">
                     <h2><i class="bi bi-map"></i> Sistema de Informações Geográficas</h2>
@@ -495,8 +500,84 @@
             </div>
         </div>
 
+        <!-- Tools Page -->
+        <div id="tools-page" class="page page-content" style="display: none;">
+            <div class="row">
+                <div class="col-12">
+                    <h2><i class="bi bi-tools"></i> Ferramentas Avançadas</h2>
+                    <p class="text-muted">Cálculos, Símbolos e Documentação Legal</p>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Symbols Library -->
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-dark text-white">
+                            <h5><i class="bi bi-patch-check"></i> Biblioteca de Símbolos</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Acesse mais de 100 símbolos ABNT e INCRA para seus projetos.</p>
+                            <div class="list-group" id="symbol-categories-list">
+                                <!-- Categories will be loaded here -->
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button class="btn btn-outline-dark btn-sm w-100" onclick="loadSymbolCategories()">Atualizar Lista</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Document Templates -->
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5><i class="bi bi-file-earmark-pdf"></i> Memoriais e Anuências</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Gere documentos legais automaticamente baseados nos dados do projeto.</p>
+                            <div class="mb-3">
+                                <label class="form-label">Tipo de Documento</label>
+                                <select class="form-select" id="document-type-select">
+                                    <option value="memorial">Memorial Descritivo</option>
+                                    <option value="anuencia">Declaração de Anuência</option>
+                                    <option value="relatorio">Relatório Técnico</option>
+                                </select>
+                            </div>
+                            <div id="template-list" class="list-group overflow-auto" style="max-height: 200px;">
+                                <!-- Templates will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculations -->
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header bg-success text-white">
+                            <h5><i class="bi bi-calculator"></i> Cálculos de Poligonal</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Realize cálculos de poligonais fechadas e abertas com ajustamento.</p>
+                            <form id="quick-calc-form">
+                                <div class="mb-2">
+                                    <label class="form-label small">Tipo de Poligonal</label>
+                                    <select class="form-select form-select-sm" id="calc-poly-type">
+                                        <option value="fechada">Fechada</option>
+                                        <option value="enquadrada">Enquadrada</option>
+                                        <option value="aberta">Aberta</option>
+                                    </select>
+                                </div>
+                                <button type="button" class="btn btn-success btn-sm w-100" onclick="alert('Funcionalidade integrada à API. Use o módulo de Projetos para cálculos completos.')">Abrir Calculadora</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Reports Page -->
-        <div id="reports-page" class="page-content" style="display: none;">
+        <div id="reports-page" class="page page-content" style="display: none;">
             <div class="row">
                 <div class="col-12">
                     <h2><i class="bi bi-file-earmark-text"></i> Relatórios</h2>
@@ -580,16 +661,7 @@
     </div>
 
     <!-- Toast Notifications -->
-    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
-        <div id="toast" class="toast" role="alert">
-            <div class="toast-header">
-                <strong class="me-auto">Métrica TOPO</strong>
-                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
-            </div>
-            <div class="toast-body" id="toast-body">
-                Mensagem
-            </div>
-        </div>
+    <div id="toast-container" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 11">
     </div>
 
     <!-- Scripts -->

@@ -482,7 +482,16 @@ class DocumentGenerator {
             // Obter dados do projeto
             const projectData = await this.getProjectData(projectId);
             
-            // Obter template
+            // Tentar carregar template do arquivo se existir
+            let templateContent = null;
+            if (templateId === 'memorial_incra_3ed') {
+                const filePath = path.join(this.templatesPath, 'memoriais/incra_3ed.md');
+                if (fs.existsSync(filePath)) {
+                    templateContent = fs.readFileSync(filePath, 'utf8');
+                }
+            }
+
+            // Obter template do registro interno
             const template = this.memorialTemplates.get(templateId);
             if (!template) {
                 throw new Error(`Template de memorial não encontrado: ${templateId}`);
@@ -607,6 +616,16 @@ class DocumentGenerator {
 
     // Métodos auxiliares
     fillTemplate(template, data) {
+        if (typeof template === 'string') {
+            let filled = template;
+            Object.keys(data).forEach(key => {
+                const placeholder = `{{${key}}}`;
+                const value = data[key] || '';
+                filled = filled.replace(new RegExp(placeholder.replace(/[{}]/g, '\\$&'), 'g'), value);
+            });
+            return filled;
+        }
+
         let filled = JSON.stringify(template);
         
         // Substituir placeholders

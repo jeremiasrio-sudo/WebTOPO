@@ -413,7 +413,7 @@ class OpenPolygonCalculator {
 
         // Informações da estação
         report += 'ESTAÇÃO OCUPADA:\n';
-        report += `-'.repeat(20) + '\n';
+        report += '-'.repeat(20) + '\n';
         report += `Nome: ${results.station.name || 'Estação'}\n`;
         report += `Coordenadas: X=${results.station.x.toFixed(3)}, Y=${results.station.y.toFixed(3)}`;
         if (results.station.z) {
